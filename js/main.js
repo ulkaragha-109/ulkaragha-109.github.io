@@ -57,3 +57,119 @@ if (progressBar) {
   window.addEventListener("resize", queueScrollProgressUpdate, { passive: true });
   updateScrollProgress();
 }
+
+const projectFilters = [...document.querySelectorAll(".project-filter")];
+const projectCards = [...document.querySelectorAll(".project-card[data-category]")];
+
+if (projectFilters.length && projectCards.length) {
+  projectFilters.forEach((filterButton) => {
+    filterButton.addEventListener("click", () => {
+      const selectedCategory = filterButton.dataset.filter;
+
+      projectFilters.forEach((button) => {
+        const isSelected = button === filterButton;
+        button.classList.toggle("is-active", isSelected);
+        button.setAttribute("aria-pressed", String(isSelected));
+      });
+
+      projectCards.forEach((card) => {
+        card.hidden = selectedCategory !== "all" && card.dataset.category !== selectedCategory;
+      });
+    });
+  });
+}
+
+const projectModal = document.querySelector("#project-modal");
+const modalCloseButton = projectModal?.querySelector(".modal__close");
+const modalTitle = projectModal?.querySelector("#project-modal-title");
+const modalCategory = projectModal?.querySelector("#project-modal-category");
+const modalDescription = projectModal?.querySelector("#project-modal-description");
+const modalSkills = projectModal?.querySelector("#project-modal-skills");
+const modalAction = projectModal?.querySelector("#project-modal-action");
+
+if (projectModal && modalCloseButton && modalTitle && modalCategory && modalDescription && modalSkills && modalAction) {
+  let lastModalTrigger = null;
+
+  const closeProjectModal = () => {
+    if (projectModal.hidden) {
+      return;
+    }
+
+    projectModal.classList.remove("is-open");
+    projectModal.setAttribute("aria-hidden", "true");
+    document.body.classList.remove("modal-open");
+    lastModalTrigger?.focus();
+    window.setTimeout(() => {
+      if (!projectModal.classList.contains("is-open")) {
+        projectModal.hidden = true;
+      }
+    }, 190);
+  };
+
+  const openProjectModal = (trigger) => {
+    const card = trigger.closest(".project-card");
+    const title = card?.querySelector("h2");
+    const category = card?.querySelector(".project-category");
+    const description = card?.querySelector(".project-card__description");
+    const action = card?.querySelector(".project-card__actions a[href]");
+
+    if (!card || !title || !category || !description || !action) {
+      return;
+    }
+
+    lastModalTrigger = trigger;
+    modalTitle.textContent = title.textContent;
+    modalCategory.textContent = category.textContent;
+    modalDescription.textContent = description.textContent;
+    modalSkills.replaceChildren(...[...card.querySelectorAll(".tag-list li")].map((tag) => tag.cloneNode(true)));
+    modalAction.href = action.href;
+    modalAction.textContent = action.textContent;
+    modalAction.target = "_blank";
+    modalAction.rel = "noopener noreferrer";
+
+    projectModal.hidden = false;
+    projectModal.setAttribute("aria-hidden", "false");
+    document.body.classList.add("modal-open");
+    window.requestAnimationFrame(() => {
+      projectModal.classList.add("is-open");
+      modalCloseButton.focus();
+    });
+  };
+
+  document.querySelectorAll("[data-project-details]").forEach((trigger) => {
+    trigger.addEventListener("click", () => openProjectModal(trigger));
+  });
+
+  modalCloseButton.addEventListener("click", closeProjectModal);
+  projectModal.addEventListener("click", (event) => {
+    if (event.target === projectModal) {
+      closeProjectModal();
+    }
+  });
+
+  document.addEventListener("keydown", (event) => {
+    if (projectModal.hidden) {
+      return;
+    }
+
+    if (event.key === "Escape") {
+      event.preventDefault();
+      closeProjectModal();
+      return;
+    }
+
+    if (event.key === "Tab") {
+      const focusableElements = [...projectModal.querySelectorAll("button:not(:disabled), a[href]")];
+      const firstElement = focusableElements[0];
+      const lastElement = focusableElements[focusableElements.length - 1];
+
+      if (event.shiftKey && document.activeElement === firstElement) {
+        event.preventDefault();
+        lastElement.focus();
+      } else if (!event.shiftKey && document.activeElement === lastElement) {
+        event.preventDefault();
+        firstElement.focus();
+      }
+    }
+  });
+}

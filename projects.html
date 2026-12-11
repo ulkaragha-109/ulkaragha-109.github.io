@@ -3,12 +3,192 @@
   <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Course projects and personal work by Ulkar Aghazada.">
     <title>Projects | Ulkar Aghazada</title>
     <link rel="stylesheet" href="css/style.css">
     <script src="js/stars.js" defer></script>
     <script src="js/main.js" defer></script>
   </head>
   <body>
-    <!-- Project content goes here. -->
+    <div class="scroll-progress" aria-hidden="true">
+      <div class="scroll-progress__bar"></div>
+    </div>
+
+    <header class="site-header">
+      <nav class="nav-inner" aria-label="Primary navigation">
+        <a class="brand" href="index.html" aria-label="Ulkar Aghazada, home">
+          <svg class="pleiades-mark" viewBox="0 0 50 42" aria-hidden="true">
+            <g fill="currentColor">
+              <path d="M0-5C.5-1 1-.5 5 0 1 .5.5 1 0 5-.5 1-1 .5-5 0-1-.5-.5-1 0-5Z" transform="translate(9 9) scale(.72)"></path>
+              <path d="M0-5C.5-1 1-.5 5 0 1 .5.5 1 0 5-.5 1-1 .5-5 0-1-.5-.5-1 0-5Z" transform="translate(24 6) scale(.52)"></path>
+              <path d="M0-5C.5-1 1-.5 5 0 1 .5.5 1 0 5-.5 1-1 .5-5 0-1-.5-.5-1 0-5Z" transform="translate(36 13) scale(.86)"></path>
+              <path d="M0-5C.5-1 1-.5 5 0 1 .5.5 1 0 5-.5 1-1 .5-5 0-1-.5-.5-1 0-5Z" transform="translate(22 21) scale(.48)"></path>
+              <path d="M0-5C.5-1 1-.5 5 0 1 .5.5 1 0 5-.5 1-1 .5-5 0-1-.5-.5-1 0-5Z" transform="translate(8 29) scale(.62)"></path>
+              <path d="M0-5C.5-1 1-.5 5 0 1 .5.5 1 0 5-.5 1-1 .5-5 0-1-.5-.5-1 0-5Z" transform="translate(29 34) scale(.7)"></path>
+              <path d="M0-5C.5-1 1-.5 5 0 1 .5.5 1 0 5-.5 1-1 .5-5 0-1-.5-.5-1 0-5Z" transform="translate(42 26) scale(.48)"></path>
+            </g>
+          </svg>
+          <span>Ulkar Aghazada</span>
+        </a>
+
+        <ul class="nav-links" id="primary-navigation">
+          <li><a href="index.html">Home</a></li>
+          <li><a href="about.html">About</a></li>
+          <li><a href="projects.html" aria-current="page">Projects</a></li>
+          <li><a href="contact.html">Contact</a></li>
+        </ul>
+
+        <div class="nav-actions">
+          <a class="github-link" href="https://github.com/ulkaragha-109/ulkaragha-109.github.io" aria-label="GitHub repository" target="_blank" rel="noopener noreferrer">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path fill="currentColor" d="M12 .8a11.2 11.2 0 0 0-3.54 21.83c.56.1.77-.24.77-.54v-2.1c-3.13.68-3.79-1.33-3.79-1.33-.51-1.3-1.25-1.65-1.25-1.65-1.02-.7.08-.69.08-.69 1.13.08 1.73 1.16 1.73 1.16 1 1.72 2.62 1.22 3.26.93.1-.73.39-1.22.71-1.5-2.5-.29-5.13-1.25-5.13-5.57 0-1.23.44-2.23 1.16-3.02-.12-.29-.5-1.43.11-2.98 0 0 .95-.3 3.08 1.15a10.7 10.7 0 0 1 5.6 0c2.13-1.45 3.08-1.15 3.08-1.15.61 1.55.23 2.69.11 2.98.72.79 1.16 1.79 1.16 3.02 0 4.33-2.64 5.28-5.15 5.56.4.35.76 1.03.76 2.08v3.11c0 .3.2.65.78.54A11.2 11.2 0 0 0 12 .8Z"></path>
+            </svg>
+          </a>
+          <button class="nav-toggle" type="button" aria-label="Open menu" aria-controls="primary-navigation" aria-expanded="false">
+            <span aria-hidden="true"></span>
+          </button>
+        </div>
+      </nav>
+    </header>
+
+    <main>
+      <section class="page-intro">
+        <div class="container">
+          <p class="eyebrow">Course work · Team 32 · Personal builds</p>
+          <h1>Projects</h1>
+          <p class="page-intro__copy">From logic gates on a table to a robot on the move, these projects gave me ways to learn by making, testing, and sharing.</p>
+        </div>
+      </section>
+
+      <section class="section project-list" aria-label="Project portfolio">
+        <div class="container">
+          <div class="project-filters" role="group" aria-label="Filter projects by category">
+            <button class="project-filter is-active" type="button" data-filter="all" aria-pressed="true">All</button>
+            <button class="project-filter" type="button" data-filter="hardware-logic" aria-pressed="false">Hardware &amp; Logic</button>
+            <button class="project-filter" type="button" data-filter="outreach" aria-pressed="false">Outreach</button>
+            <button class="project-filter" type="button" data-filter="robotics" aria-pressed="false">Robotics</button>
+            <button class="project-filter" type="button" data-filter="web-code" aria-pressed="false">Web &amp; Code</button>
+          </div>
+
+          <div class="grid project-grid">
+            <article class="card project-card" data-category="hardware-logic">
+              <div class="project-card__image">
+                <img src="images/project1.jpg" alt="Digital Logic Gates project by Team 32 and Team 44" loading="lazy">
+              </div>
+              <div class="project-card__body">
+                <span class="project-category">Hardware &amp; Logic</span>
+                <h2>Digital Logic Gates (Team 32 &amp; Team 44)</h2>
+                <p class="project-card__description">As Team 32 in SITE 1101, we built physical NOT, AND, and OR logic gates and later partnered with Team 44 to combine our circuits into a working XOR gate. My role was building and troubleshooting the NOT gate, recording the voice-over narration, and editing the full project video. Seeing simple components turn Boolean truth tables into real electrical signals made digital logic click right away.</p>
+                <ul class="tag-list" aria-label="Skills">
+                  <li>Boolean logic</li>
+                  <li>Circuit building</li>
+                  <li>Troubleshooting</li>
+                  <li>Video editing</li>
+                </ul>
+                <div class="project-card__actions">
+                  <a class="button button-secondary button-compact" href="https://youtu.be/cE2b93gYQ6U?si=Kiy_Rb8u5tTCDhK-" target="_blank" rel="noopener noreferrer">Watch Video</a>
+                  <button class="button button-tertiary button-compact" type="button" data-project-details aria-haspopup="dialog" aria-controls="project-modal">View Details</button>
+                </div>
+              </div>
+            </article>
+
+            <article class="card project-card" data-category="outreach">
+              <div class="project-card__image">
+                <img src="images/project2.jpg" alt="Team 32 Hour of AI and Hour of Code outreach project" loading="lazy">
+              </div>
+              <div class="project-card__body">
+                <span class="project-category">Outreach</span>
+                <h2>Hour of AI / Hour of Code (Team 32)</h2>
+                <p class="project-card__description">Team 32 visited Secondary Boarding School No. 1 for Children Deprived of Parental Care to host an interactive Hour of AI event. I introduced ADA University and the goals of our session to the students and edited the event video. Watching the kids light up as they solved their first coding puzzles was deeply motivating for them—and easily one of the most meaningful moments of my semester.</p>
+                <ul class="tag-list" aria-label="Skills">
+                  <li>AI outreach</li>
+                  <li>Student engagement</li>
+                  <li>Public speaking</li>
+                  <li>Video editing</li>
+                </ul>
+                <div class="project-card__actions">
+                  <a class="button button-secondary button-compact" href="https://youtu.be/zG0UxijojDQ?si=adbJBhPtlPa7pUv0" target="_blank" rel="noopener noreferrer">Watch Video</a>
+                  <button class="button button-tertiary button-compact" type="button" data-project-details aria-haspopup="dialog" aria-controls="project-modal">View Details</button>
+                </div>
+              </div>
+            </article>
+
+            <article class="card project-card" data-category="robotics">
+              <div class="project-card__image">
+                <img src="images/project3.jpg" alt="LEGO Mindstorms robotics project by Team 32" loading="lazy">
+              </div>
+              <div class="project-card__body">
+                <span class="project-category">Robotics</span>
+                <h2>LEGO Mindstorms Robotics — CodeArt / BotlarYurdu (Team 32)</h2>
+                <p class="project-card__description">Together with Team 32, we designed, built, and programmed a LEGO Mindstorms robot, testing sensor responses and movement precision through iterative runs. I filmed and edited the full showcase video capturing the robot in action—from small calibration fixes to the final smooth run—showing how much patience and teamwork hardware engineering takes.</p>
+                <ul class="tag-list" aria-label="Skills">
+                  <li>LEGO Mindstorms</li>
+                  <li>Robotics</li>
+                  <li>Sensor testing</li>
+                  <li>Video editing</li>
+                </ul>
+                <div class="project-card__actions">
+                  <a class="button button-secondary button-compact" href="https://youtu.be/d3MjIzKSVVE?si=2CdPI81pyYH5Dj-e" target="_blank" rel="noopener noreferrer">Watch Video</a>
+                  <button class="button button-tertiary button-compact" type="button" data-project-details aria-haspopup="dialog" aria-controls="project-modal">View Details</button>
+                </div>
+              </div>
+            </article>
+
+            <article class="card project-card" data-category="web-code">
+              <div class="project-card__image">
+                <img src="images/PP.png" alt="Ulkar Aghazada, creator of the Starlight portfolio" loading="lazy">
+              </div>
+              <div class="project-card__body">
+                <span class="project-category">Web &amp; Code</span>
+                <h2>Starlight Personal Portfolio Website (SITE 1101)</h2>
+                <p class="project-card__description">Designed and built this modular static HTML, CSS, and JavaScript portfolio featuring an interactive HTML5 Canvas starfield, a clickable Constellation Quest, and a playable 4x4 Sudoku challenge.</p>
+                <ul class="tag-list" aria-label="Skills">
+                  <li>HTML</li>
+                  <li>CSS</li>
+                  <li>JavaScript</li>
+                  <li>Canvas</li>
+                </ul>
+                <div class="project-card__actions">
+                  <a class="button button-secondary button-compact" href="https://github.com/ulkaragha-109/ulkaragha-109.github.io" target="_blank" rel="noopener noreferrer">View Code</a>
+                  <button class="button button-tertiary button-compact" type="button" data-project-details aria-haspopup="dialog" aria-controls="project-modal">View Details</button>
+                </div>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <div class="modal project-modal" id="project-modal" aria-hidden="true" hidden>
+      <div class="modal__content project-modal__content" role="dialog" aria-modal="true" aria-labelledby="project-modal-title" aria-describedby="project-modal-description" tabindex="-1">
+        <button class="modal__close" type="button" aria-label="Close project details">
+          <span aria-hidden="true">×</span>
+        </button>
+        <p class="eyebrow project-modal__category" id="project-modal-category"></p>
+        <h2 id="project-modal-title"></h2>
+        <p id="project-modal-description"></p>
+        <ul class="tag-list" id="project-modal-skills" aria-label="Project skills"></ul>
+        <a class="button button-primary" id="project-modal-action" href="#" target="_blank" rel="noopener noreferrer"></a>
+      </div>
+    </div>
+
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <nav class="footer-nav" aria-label="Footer navigation">
+          <a href="index.html">Home</a>
+          <a href="about.html">About</a>
+          <a href="projects.html" aria-current="page">Projects</a>
+          <a href="contact.html">Contact</a>
+        </nav>
+        <div class="footer-meta">
+          <a class="github-link" href="https://github.com/ulkaragha-109/ulkaragha-109.github.io" aria-label="GitHub repository" target="_blank" rel="noopener noreferrer">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path fill="currentColor" d="M12 .8a11.2 11.2 0 0 0-3.54 21.83c.56.1.77-.24.77-.54v-2.1c-3.13.68-3.79-1.33-3.79-1.33-.51-1.3-1.25-1.65-1.25-1.65-1.02-.7.08-.69.08-.69 1.13.08 1.73 1.16 1.73 1.16 1 1.72 2.62 1.22 3.26.93.1-.73.39-1.22.71-1.5-2.5-.29-5.13-1.25-5.13-5.57 0-1.23.44-1.43.11-2.98 0 0 .95-.3 3.08 1.15a10.7 10.7 0 0 1 5.6 0c2.13-1.45 3.08-1.15 3.08-1.15.61 1.55.23 2.69.11 2.98.72.79 1.16 1.79 1.16 3.02 0 4.33-2.64 5.28-5.15 5.56.4.35.76 1.03.76 2.08v3.11c0 .3.2.65.78.54A11.2 11.2 0 0 0 12 .8Z"></path>
+            </svg>
+          </a>
+          <p class="footer-copyright">© 2026 Ulkar Aghazada</p>
+        </div>
+      </div>
+    </footer>
   </body>
 </html>
