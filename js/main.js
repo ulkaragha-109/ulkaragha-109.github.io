@@ -173,3 +173,25 @@ if (projectModal && modalCloseButton && modalTitle && modalCategory && modalDesc
     }
   });
 }
+
+document.querySelectorAll("[data-copy-email]").forEach((copyButton) => {
+  const defaultLabel = copyButton.textContent;
+  let resetTimer;
+
+  copyButton.addEventListener("click", async () => {
+    const email = copyButton.dataset.copyEmail;
+    window.clearTimeout(resetTimer);
+
+    try {
+      await navigator.clipboard.writeText(email);
+      copyButton.textContent = "Copied ✓";
+    } catch (error) {
+      copyButton.textContent = "Copy failed";
+      console.error("Could not copy the email address to the clipboard.", error);
+    }
+
+    resetTimer = window.setTimeout(() => {
+      copyButton.textContent = defaultLabel;
+    }, 2000);
+  });
+});
