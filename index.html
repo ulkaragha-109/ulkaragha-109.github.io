@@ -3,12 +3,125 @@
   <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Ulkar Aghazada is a Mathematics undergraduate at ADA University, preparing to pursue Data Analytics.">
     <title>Ulkar Aghazada | Portfolio</title>
     <link rel="stylesheet" href="css/style.css">
     <script src="js/stars.js" defer></script>
     <script src="js/main.js" defer></script>
   </head>
   <body>
-    <!-- Portfolio content goes here. -->
+    <div class="scroll-progress" aria-hidden="true">
+      <div class="scroll-progress__bar"></div>
+    </div>
+
+    <header class="site-header">
+      <nav class="nav-inner" aria-label="Primary navigation">
+        <a class="brand" href="index.html" aria-label="Ulkar Aghazada, home">
+          <svg class="pleiades-mark" viewBox="0 0 50 42" aria-hidden="true">
+            <g fill="currentColor">
+              <path d="M0-5C.5-1 1-.5 5 0 1 .5.5 1 0 5-.5 1-1 .5-5 0-1-.5-.5-1 0-5Z" transform="translate(9 9) scale(.72)"></path>
+              <path d="M0-5C.5-1 1-.5 5 0 1 .5.5 1 0 5-.5 1-1 .5-5 0-1-.5-.5-1 0-5Z" transform="translate(24 6) scale(.52)"></path>
+              <path d="M0-5C.5-1 1-.5 5 0 1 .5.5 1 0 5-.5 1-1 .5-5 0-1-.5-.5-1 0-5Z" transform="translate(36 13) scale(.86)"></path>
+              <path d="M0-5C.5-1 1-.5 5 0 1 .5.5 1 0 5-.5 1-1 .5-5 0-1-.5-.5-1 0-5Z" transform="translate(22 21) scale(.48)"></path>
+              <path d="M0-5C.5-1 1-.5 5 0 1 .5.5 1 0 5-.5 1-1 .5-5 0-1-.5-.5-1 0-5Z" transform="translate(8 29) scale(.62)"></path>
+              <path d="M0-5C.5-1 1-.5 5 0 1 .5.5 1 0 5-.5 1-1 .5-5 0-1-.5-.5-1 0-5Z" transform="translate(29 34) scale(.7)"></path>
+              <path d="M0-5C.5-1 1-.5 5 0 1 .5.5 1 0 5-.5 1-1 .5-5 0-1-.5-.5-1 0-5Z" transform="translate(42 26) scale(.48)"></path>
+            </g>
+          </svg>
+          <span>Ulkar Aghazada</span>
+        </a>
+
+        <ul class="nav-links" id="primary-navigation">
+          <li><a href="index.html" aria-current="page">Home</a></li>
+          <li><a href="about.html">About</a></li>
+          <li><a href="projects.html">Projects</a></li>
+          <li><a href="contact.html">Contact</a></li>
+        </ul>
+
+        <div class="nav-actions">
+          <a class="github-link" href="https://github.com/ulkaragha-109/ulkaragha-109.github.io" aria-label="GitHub repository" target="_blank" rel="noopener noreferrer">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path fill="currentColor" d="M12 .8a11.2 11.2 0 0 0-3.54 21.83c.56.1.77-.24.77-.54v-2.1c-3.13.68-3.79-1.33-3.79-1.33-.51-1.3-1.25-1.65-1.25-1.65-1.02-.7.08-.69.08-.69 1.13.08 1.73 1.16 1.73 1.16 1 1.72 2.62 1.22 3.26.93.1-.73.39-1.22.71-1.5-2.5-.29-5.13-1.25-5.13-5.57 0-1.23.44-2.23 1.16-3.02-.12-.29-.5-1.43.11-2.98 0 0 .95-.3 3.08 1.15a10.7 10.7 0 0 1 5.6 0c2.13-1.45 3.08-1.15 3.08-1.15.61 1.55.23 2.69.11 2.98.72.79 1.16 1.79 1.16 3.02 0 4.33-2.64 5.28-5.15 5.56.4.35.76 1.03.76 2.08v3.11c0 .3.2.65.78.54A11.2 11.2 0 0 0 12 .8Z"></path>
+            </svg>
+          </a>
+          <button class="nav-toggle" type="button" aria-label="Open menu" aria-controls="primary-navigation" aria-expanded="false">
+            <span aria-hidden="true"></span>
+          </button>
+        </div>
+      </nav>
+    </header>
+
+    <main>
+      <section class="hero" id="home" aria-labelledby="hero-title">
+        <div class="container hero-grid">
+          <div class="hero-content">
+            <p class="hero-kicker">Mathematics · ADA University</p>
+            <h1 class="hero-title" id="hero-title">I’m <span class="text-gradient">Ulkar Aghazada.</span></h1>
+            <p class="hero-description">
+              I’m an undergraduate Mathematics student in ADA University’s School of Information Technologies and Engineering (SITE). I plan to pursue Data Analytics in Summer 2027, bringing mathematical precision to the questions I’m curious about. Ülkər means the Pleiades star cluster—starlight—and I like the balance that suggests between careful analysis and curiosity.
+            </p>
+            <div class="hero-actions">
+              <a class="button button-primary" href="projects.html">Explore My Projects</a>
+              <a class="button button-secondary" href="about.html">Play My About Quest</a>
+            </div>
+          </div>
+
+          <div class="hero-visual">
+            <div class="profile-orbit">
+              <span class="orbit-star" aria-hidden="true"></span>
+              <span class="orbit-star" aria-hidden="true"></span>
+              <div class="profile-frame">
+                <img src="images/PP.png" alt="Ulkar Aghazada" width="682" height="683">
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="snapshot" aria-labelledby="snapshot-title">
+        <div class="container">
+          <div class="section-heading">
+            <p class="eyebrow">A few things about me</p>
+            <h2 id="snapshot-title">Quick Snapshot</h2>
+          </div>
+          <div class="grid feature-grid">
+            <article class="card">
+              <div class="card-icon" aria-hidden="true">01</div>
+              <h3>Academic Focus</h3>
+              <p>B.S. in Mathematics at ADA University’s School of Information Technologies and Engineering (SITE), with a Data Analytics path planned for Summer 2027.</p>
+            </article>
+            <article class="card">
+              <div class="card-icon" aria-hidden="true">02</div>
+              <h3>Community &amp; Volunteering</h3>
+              <p>Formula 1 2026, NEXUS AI 2026, EcoHub, and the ADA University Volunteer Movement have all been part of my community work.</p>
+            </article>
+            <article class="card">
+              <div class="card-icon" aria-hidden="true">03</div>
+              <h3>Team 32 Course Projects</h3>
+              <p>My Team 32 course projects include Digital Logic Gates, Hour of Code, and Mindstorms Robotics.</p>
+            </article>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <nav class="footer-nav" aria-label="Footer navigation">
+          <a href="index.html">Home</a>
+          <a href="about.html">About</a>
+          <a href="projects.html">Projects</a>
+          <a href="contact.html">Contact</a>
+        </nav>
+        <div class="footer-meta">
+          <a class="github-link" href="https://github.com/ulkaragha-109/ulkaragha-109.github.io" aria-label="GitHub repository" target="_blank" rel="noopener noreferrer">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path fill="currentColor" d="M12 .8a11.2 11.2 0 0 0-3.54 21.83c.56.1.77-.24.77-.54v-2.1c-3.13.68-3.79-1.33-3.79-1.33-.51-1.3-1.25-1.65-1.25-1.65-1.02-.7.08-.69.08-.69 1.13.08 1.73 1.16 1.73 1.16 1 1.72 2.62 1.22 3.26.93.1-.73.39-1.22.71-1.5-2.5-.29-5.13-1.25-5.13-5.57 0-1.23.44-2.23 1.16-3.02-.12-.29-.5-1.43.11-2.98 0 0 .95-.3 3.08 1.15a10.7 10.7 0 0 1 5.6 0c2.13-1.45 3.08-1.15 3.08-1.15.61 1.55.23 2.69.11 2.98.72.79 1.16 1.79 1.16 3.02 0 4.33-2.64 5.28-5.15 5.56.4.35.76 1.03.76 2.08v3.11c0 .3.2.65.78.54A11.2 11.2 0 0 0 12 .8Z"></path>
+            </svg>
+          </a>
+          <p class="footer-copyright">© 2026 Ulkar Aghazada</p>
+        </div>
+      </div>
+    </footer>
   </body>
 </html>

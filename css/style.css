@@ -206,6 +206,15 @@ p {
   letter-spacing: -0.03em;
 }
 
+.pleiades-mark {
+  width: 2.4rem;
+  height: 2.4rem;
+  flex: 0 0 auto;
+  overflow: visible;
+  color: var(--color-gold);
+  filter: drop-shadow(0 0 0.35rem rgba(246, 200, 95, 0.32));
+}
+
 .brand-mark {
   display: grid;
   width: 2.25rem;

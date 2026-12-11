@@ -63,18 +63,20 @@
     const angle = Math.random() * Math.PI * 2;
     const speed = burst ? 0.45 + Math.random() * 2.4 : 0.2 + Math.random() * 1.1;
     const lifespan = burst ? 700 + Math.random() * 800 : 500 + Math.random() * 650;
+    const sparkle = burst || Math.random() < 0.38;
 
     particles.push({
       x,
       y,
       vx: Math.cos(angle) * speed,
       vy: Math.sin(angle) * speed,
-      radius: burst ? 1 + Math.random() * 2.1 : 0.8 + Math.random() * 1.5,
+      size: sparkle ? 2.5 + Math.random() * 1.5 : 1 + Math.random() * 2,
       life: lifespan,
       maxLife: lifespan,
       color: COLORS[Math.floor(Math.random() * COLORS.length)],
       phase: Math.random() * Math.PI * 2,
-      glint: Math.random() < 0.36,
+      shape: sparkle ? "sparkle" : "dust",
+      burst,
     });
   }
 
@@ -172,6 +174,18 @@
     }
   }
 
+  function drawSparkle(x, y, size) {
+    const waist = size * 0.12;
+    context.beginPath();
+    context.moveTo(x, y - size);
+    context.quadraticCurveTo(x + waist, y - waist, x + size, y);
+    context.quadraticCurveTo(x + waist, y + waist, x, y + size);
+    context.quadraticCurveTo(x - waist, y + waist, x - size, y);
+    context.quadraticCurveTo(x - waist, y - waist, x, y - size);
+    context.closePath();
+    context.fill();
+  }
+
   function drawParticles(time, delta) {
     const activeParticles = [];
 
@@ -190,40 +204,38 @@
       const lifeRatio = particle.life / particle.maxLife;
       const shimmer = 0.72 + Math.sin(time * 0.012 + particle.phase) * 0.28;
       const alpha = lifeRatio * shimmer;
-      const glowRadius = particle.radius * 5;
-      const glow = context.createRadialGradient(
-        particle.x,
-        particle.y,
-        0,
-        particle.x,
-        particle.y,
-        glowRadius,
-      );
+      const size = particle.size * (0.82 + shimmer * 0.18);
 
-      glow.addColorStop(0, particle.color);
-      glow.addColorStop(0.25, particle.color);
-      glow.addColorStop(1, "rgba(255, 255, 255, 0)");
-      context.globalAlpha = alpha;
-      context.fillStyle = glow;
-      context.beginPath();
-      context.arc(particle.x, particle.y, glowRadius, 0, Math.PI * 2);
-      context.fill();
+      if (particle.burst) {
+        const glowRadius = size * 2.4;
+        const glow = context.createRadialGradient(
+          particle.x,
+          particle.y,
+          0,
+          particle.x,
+          particle.y,
+          glowRadius,
+        );
 
-      context.fillStyle = "#ffffff";
-      context.beginPath();
-      context.arc(particle.x, particle.y, particle.radius * 0.55, 0, Math.PI * 2);
-      context.fill();
-
-      if (particle.glint) {
+        glow.addColorStop(0, particle.color);
+        glow.addColorStop(0.3, particle.color);
+        glow.addColorStop(1, "rgba(255, 255, 255, 0)");
         context.globalAlpha = alpha * 0.55;
-        context.strokeStyle = particle.color;
-        context.lineWidth = 0.7;
+        context.fillStyle = glow;
         context.beginPath();
-        context.moveTo(particle.x - particle.radius * 2.4, particle.y);
-        context.lineTo(particle.x + particle.radius * 2.4, particle.y);
-        context.moveTo(particle.x, particle.y - particle.radius * 2.4);
-        context.lineTo(particle.x, particle.y + particle.radius * 2.4);
-        context.stroke();
+        context.arc(particle.x, particle.y, glowRadius, 0, Math.PI * 2);
+        context.fill();
+      }
+
+      context.globalAlpha = alpha * (particle.burst ? 0.95 : particle.shape === "sparkle" ? 0.48 : 0.32);
+      context.fillStyle = particle.color;
+
+      if (particle.shape === "sparkle") {
+        drawSparkle(particle.x, particle.y, size);
+      } else {
+        context.beginPath();
+        context.arc(particle.x, particle.y, size / 2, 0, Math.PI * 2);
+        context.fill();
       }
     }
 
