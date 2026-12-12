@@ -565,8 +565,8 @@
     }
 
     const now = context.currentTime;
-    scheduleBellTone(context, 880, now, 0.48, 0.045);
-    scheduleBellTone(context, 1320, now + 0.025, 0.4, 0.012);
+    scheduleBellTone(context, 880, now, 0.48, 0.09);
+    scheduleBellTone(context, 1320, now + 0.025, 0.4, 0.025);
   }
 
   function playChestArpeggio(isGrandChest) {
@@ -577,12 +577,12 @@
 
     const now = context.currentTime;
     [523.25, 659.25, 783.99, 1046.5].forEach((frequency, index) => {
-      scheduleBellTone(context, frequency, now + index * 0.105, 0.58, 0.032);
+      scheduleBellTone(context, frequency, now + index * 0.105, 0.58, 0.065);
     });
 
     if (isGrandChest) {
       [523.25, 659.25, 783.99, 1046.5].forEach((frequency, index) => {
-        scheduleBellTone(context, frequency, now + 0.39, 0.9, index === 3 ? 0.025 : 0.018);
+        scheduleBellTone(context, frequency, now + 0.39, 0.9, index === 3 ? 0.055 : 0.04);
       });
     }
   }
