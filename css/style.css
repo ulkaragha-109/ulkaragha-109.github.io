@@ -575,17 +575,19 @@ p {
 
 .profile-orbit::before {
   inset: -2% 12% 10% -7%;
-  border-color: rgba(246, 200, 95, 0.28);
+  border-color: rgba(246, 200, 95, 0.62);
   border-style: dashed;
+  box-shadow: 0 0 1.25rem rgba(246, 200, 95, 0.25), inset 0 0 0.5rem rgba(246, 200, 95, 0.1);
   transform: rotate(-24deg) scaleY(0.4) skewX(-6deg);
-  animation: orbit-wave 29s ease-in-out infinite;
+  animation: orbit-wave 17s ease-in-out infinite;
 }
 
 .profile-orbit::after {
   inset: 11% -8% -4% 5%;
-  border-color: rgba(226, 217, 243, 0.27);
+  border-color: rgba(226, 217, 243, 0.58);
+  box-shadow: 0 0 1.1rem rgba(226, 217, 243, 0.22), inset 0 0 0.45rem rgba(255, 255, 255, 0.1);
   transform: rotate(57deg) scaleY(0.32) skewX(9deg);
-  animation: orbit-wave-reverse 41s ease-in-out infinite;
+  animation: orbit-wave-reverse 23s ease-in-out infinite;
 }
 
 .profile-frame {
@@ -1190,7 +1192,7 @@ body.modal-open {
 
 .quest-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1.15fr) minmax(290px, 0.85fr);
+  grid-template-columns: minmax(0, 1fr);
   align-items: stretch;
   gap: 1.25rem;
 }
@@ -1385,6 +1387,33 @@ body.modal-open {
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
+}
+
+.number-match-difficulty-picker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+}
+
+.number-match-difficulty-picker button {
+  min-width: 5.25rem;
+  transition: border-color 180ms ease, background-color 180ms ease, color 180ms ease, box-shadow 180ms ease, transform 180ms ease;
+}
+
+.number-match-difficulty-picker button[aria-pressed="true"] {
+  border-color: rgba(246, 200, 95, 0.8);
+  background: rgba(246, 200, 95, 0.13);
+  color: var(--color-champagne);
+  box-shadow: 0 0 1rem rgba(246, 200, 95, 0.14);
+}
+
+.number-match-difficulty-picker button:focus-visible {
+  outline: 2px solid var(--color-champagne);
+  outline-offset: 3px;
+}
+
+.number-match-difficulty-description {
+  color: var(--color-muted);
 }
 
 .number-match-instructions {

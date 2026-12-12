@@ -65,6 +65,9 @@
   const playButton = document.querySelector("#number-match-play");
   const instructionsPanel = document.querySelector("#number-match-instructions-panel");
   const startButton = document.querySelector("#number-match-start");
+  const difficultyButtons = [...document.querySelectorAll("[data-game-difficulty]")];
+  const difficultyBadge = document.querySelector("#number-match-difficulty-badge");
+  const difficultyDescription = document.querySelector("#number-match-difficulty-description");
   const livePanel = document.querySelector("#number-match-live");
   const board = document.querySelector("#number-match-board");
   const scoreOutput = document.querySelector("#number-match-score");
@@ -94,6 +97,9 @@
     || !playButton
     || !instructionsPanel
     || !startButton
+    || difficultyButtons.length !== 3
+    || !difficultyBadge
+    || !difficultyDescription
     || !livePanel
     || !board
     || !scoreOutput
@@ -122,7 +128,6 @@
   }
 
   const COLUMN_COUNT = 9;
-  const INITIAL_ROW_COUNT = 8;
   const ADD_ROW_COUNT = 3;
   const STARTING_HINTS = 3;
   const STARTING_ADDS = 3;
@@ -132,6 +137,26 @@
   const ROW_CLEAR_BONUS = 15;
   const BEST_SCORE_KEY = "ulkar-starlight-number-match-best-score";
   const MATCH_GROUPS = [[1, 9], [2, 8], [3, 7], [4, 6], [5]];
+  const DIFFICULTIES = {
+    easy: {
+      label: "Easy",
+      rows: 5,
+      startingPairs: 8,
+      description: "Easy: 45 numbers in 5 rows, with more friendly opening pairs.",
+    },
+    medium: {
+      label: "Medium",
+      rows: 7,
+      startingPairs: 5,
+      description: "Medium: 63 numbers in 7 rows, with balanced pair spacing.",
+    },
+    hard: {
+      label: "Hard",
+      rows: 9,
+      startingPairs: 3,
+      description: "Hard: 81 numbers in 9 rows, with fewer opening pairs and a diagonal-first challenge.",
+    },
+  };
   const chestFacts = [
     {
       score: 100,
@@ -184,6 +209,7 @@
   let gameOutcome = "waiting";
   let resolving = false;
   let storageAvailable = true;
+  let selectedDifficulty = "medium";
   let elapsedBeforePause = 0;
   let timerStartedAt = 0;
   let timerInterval = null;
@@ -344,8 +370,10 @@
     return pairs;
   }
 
-  function makeStartingBoard() {
-    const candidate = Array.from({ length: INITIAL_ROW_COUNT }, (_, row) => (
+  function makeStartingBoard(difficultyKey) {
+    const settings = DIFFICULTIES[difficultyKey];
+    const rowCount = settings.rows;
+    const candidate = Array.from({ length: rowCount }, (_, row) => (
       Array.from({ length: COLUMN_COUNT }, (_, column) => {
         const group = MATCH_GROUPS[(row * 2 + column) % MATCH_GROUPS.length];
         return group[Math.floor(Math.random() * group.length)];
@@ -353,16 +381,17 @@
     ));
     const candidateEdges = [];
 
-    for (let row = 0; row < INITIAL_ROW_COUNT; row += 1) {
+    for (let row = 0; row < rowCount; row += 1) {
       for (let column = 0; column < COLUMN_COUNT; column += 1) {
         [[0, 1], [1, -1], [1, 0], [1, 1]].forEach(([rowStep, columnStep]) => {
           const nextRow = row + rowStep;
           const nextColumn = column + columnStep;
-          if (nextRow < INITIAL_ROW_COUNT && nextColumn >= 0 && nextColumn < COLUMN_COUNT) {
-            candidateEdges.push([
-              { row, column },
-              { row: nextRow, column: nextColumn },
-            ]);
+          if (nextRow < rowCount && nextColumn >= 0 && nextColumn < COLUMN_COUNT) {
+            candidateEdges.push({
+              first: { row, column },
+              second: { row: nextRow, column: nextColumn },
+              diagonal: rowStep !== 0 && columnStep !== 0,
+            });
           }
         });
       }
@@ -373,13 +402,23 @@
       [candidateEdges[index], candidateEdges[swapIndex]] = [candidateEdges[swapIndex], candidateEdges[index]];
     }
 
+    if (difficultyKey === "hard") {
+      candidateEdges.sort((first, second) => Number(second.diagonal) - Number(first.diagonal));
+    }
+
     const seededCells = new Set();
     let seededPairs = 0;
-    const targetSeededPairs = 5;
+    let seededDiagonalPair = false;
 
-    candidateEdges.forEach(([first, second]) => {
-      if (seededPairs >= targetSeededPairs || seededCells.has(`${first.row}:${first.column}`) || seededCells.has(`${second.row}:${second.column}`)) {
-        return;
+    for (const edge of candidateEdges) {
+      const { first, second, diagonal } = edge;
+      if (
+        seededPairs >= settings.startingPairs
+        || seededCells.has(`${first.row}:${first.column}`)
+        || seededCells.has(`${second.row}:${second.column}`)
+        || (difficultyKey === "hard" && !seededDiagonalPair && !diagonal)
+      ) {
+        continue;
       }
 
       const previousValue = candidate[second.row][second.column];
@@ -388,12 +427,15 @@
 
       if (findValidPairs(candidate).length === previousPairCount + 1) {
         seededPairs += 1;
+        if (diagonal) {
+          seededDiagonalPair = true;
+        }
         seededCells.add(`${first.row}:${first.column}`);
         seededCells.add(`${second.row}:${second.column}`);
       } else {
         candidate[second.row][second.column] = previousValue;
       }
-    });
+    }
 
     return candidate;
   }
@@ -803,6 +845,23 @@
     });
   }
 
+  function setDifficulty(difficultyKey) {
+    const settings = DIFFICULTIES[difficultyKey];
+    if (!settings) {
+      console.error(`Unknown Number Match difficulty: ${difficultyKey}`);
+      return;
+    }
+
+    selectedDifficulty = difficultyKey;
+    difficultyButtons.forEach((button) => {
+      const selected = button.dataset.gameDifficulty === difficultyKey;
+      button.classList.toggle("is-selected", selected);
+      button.setAttribute("aria-pressed", String(selected));
+    });
+    difficultyBadge.textContent = settings.label;
+    difficultyDescription.textContent = settings.description;
+  }
+
   function startGame() {
     if (chestDialog.open) {
       chestDialog.close();
@@ -819,7 +878,7 @@
     clearFeedbackTimers();
     resetChestBar();
 
-    rows = makeStartingBoard();
+    rows = makeStartingBoard(selectedDifficulty);
     score = 0;
     hintsRemaining = STARTING_HINTS;
     addsRemaining = STARTING_ADDS;
@@ -844,6 +903,11 @@
     teaser.hidden = true;
     instructionsPanel.hidden = false;
     startButton.focus();
+  });
+  difficultyButtons.forEach((button) => {
+    button.addEventListener("click", () => {
+      setDifficulty(button.dataset.gameDifficulty);
+    });
   });
   startButton.addEventListener("click", startGame);
   restartButton.addEventListener("click", startGame);
