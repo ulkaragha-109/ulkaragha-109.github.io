@@ -68,6 +68,7 @@
   const difficultyButtons = [...document.querySelectorAll("[data-game-difficulty]")];
   const difficultyBadge = document.querySelector("#number-match-difficulty-badge");
   const difficultyDescription = document.querySelector("#number-match-difficulty-description");
+  const difficultyScoring = document.querySelector("#number-match-scoring");
   const livePanel = document.querySelector("#number-match-live");
   const board = document.querySelector("#number-match-board");
   const scoreOutput = document.querySelector("#number-match-score");
@@ -101,6 +102,7 @@
     || difficultyButtons.length !== 3
     || !difficultyBadge
     || !difficultyDescription
+    || !difficultyScoring
     || !livePanel
     || !board
     || !scoreOutput
@@ -134,9 +136,6 @@
   const STARTING_HINTS = 3;
   const STARTING_ADDS = 3;
   const TARGET_SCORE = 500;
-  const STANDARD_MATCH_SCORE = 5;
-  const LONG_MATCH_SCORE = 10;
-  const ROW_CLEAR_BONUS = 15;
   const BEST_SCORE_KEY = "ulkar-starlight-number-match-best-score";
   const AudioContextConstructor = window.AudioContext || window.webkitAudioContext;
   const MATCH_GROUPS = [[1, 9], [2, 8], [3, 7], [4, 6], [5]];
@@ -145,19 +144,28 @@
       label: "Easy",
       rows: 5,
       startingPairs: 8,
-      description: "Easy: 45 numbers in 5 rows, with more friendly opening pairs.",
+      adjacentScore: 20,
+      longScore: 30,
+      rowClearBonus: 40,
+      description: "Easy: 45 numbers, friendly opening pairs, +20 adjacent, +30 long, +40 per cleared row.",
     },
     medium: {
       label: "Medium",
-      rows: 7,
+      rows: 6,
       startingPairs: 5,
-      description: "Medium: 63 numbers in 7 rows, with balanced pair spacing.",
+      adjacentScore: 15,
+      longScore: 25,
+      rowClearBonus: 30,
+      description: "Medium: 54 numbers, balanced pair spacing, +15 adjacent, +25 long, +30 per cleared row.",
     },
     hard: {
       label: "Hard",
-      rows: 9,
+      rows: 8,
       startingPairs: 3,
-      description: "Hard: 81 numbers in 9 rows, with fewer opening pairs and a diagonal-first challenge.",
+      adjacentScore: 10,
+      longScore: 15,
+      rowClearBonus: 25,
+      description: "Hard: 72 numbers, fewer opening pairs, +10 adjacent, +15 long, +25 per cleared row.",
     },
   };
   const chestFacts = [
@@ -216,6 +224,7 @@
   let soundEnabled = true;
   let audioUnavailable = false;
   let audioContext = null;
+  const cellSlots = new Map();
   let elapsedBeforePause = 0;
   let timerStartedAt = 0;
   let timerInterval = null;
@@ -347,33 +356,23 @@
     return true;
   }
 
-  function findValidPairs(source = rows) {
-    const pairs = [];
+  function countAdjacentMatchesAt(source, cell) {
+    let count = 0;
+    const directions = [
+      [0, -1], [0, 1],
+      [-1, -1], [-1, 0], [-1, 1],
+      [1, -1], [1, 0], [1, 1],
+    ];
 
-    for (let r1 = 0; r1 < source.length; r1 += 1) {
-      for (let c1 = 0; c1 < COLUMN_COUNT; c1 += 1) {
-        if (source[r1][c1] === null) {
-          continue;
-        }
-
-        for (let r2 = r1; r2 < source.length; r2 += 1) {
-          const firstColumn = r2 === r1 ? c1 + 1 : 0;
-          for (let c2 = firstColumn; c2 < COLUMN_COUNT; c2 += 1) {
-            if (!isValidMatch(r1, c1, r2, c2, source)) {
-              continue;
-            }
-
-            pairs.push({
-              first: { row: r1, column: c1 },
-              second: { row: r2, column: c2 },
-              distance: Math.max(Math.abs(r2 - r1), Math.abs(c2 - c1)),
-            });
-          }
-        }
+    directions.forEach(([rowStep, columnStep]) => {
+      const row = cell.row + rowStep;
+      const column = cell.column + columnStep;
+      if (isValidMatch(cell.row, cell.column, row, column, source)) {
+        count += 1;
       }
-    }
+    });
 
-    return pairs;
+    return count;
   }
 
   function makeStartingBoard(difficultyKey) {
@@ -428,10 +427,10 @@
       }
 
       const previousValue = candidate[second.row][second.column];
-      const previousPairCount = findValidPairs(candidate).length;
+      const previousPairCount = countAdjacentMatchesAt(candidate, second);
       candidate[second.row][second.column] = candidate[first.row][first.column];
 
-      if (findValidPairs(candidate).length === previousPairCount + 1) {
+      if (countAdjacentMatchesAt(candidate, second) === previousPairCount + 1) {
         seededPairs += 1;
         if (diagonal) {
           seededDiagonalPair = true;
@@ -450,15 +449,19 @@
     return `${cell.row}:${cell.column}`;
   }
 
-  function pairContains(pair, cell) {
-    return cellKey(pair.first) === cellKey(cell) || cellKey(pair.second) === cellKey(cell);
-  }
-
   function pairIsHinted(cell) {
     return hintedPair.some((cellInPair) => cellKey(cellInPair) === cellKey(cell));
   }
 
   function clearFeedbackTimers() {
+    const feedbackCells = [
+      ...hintedPair,
+      ...[...invalidCells].map((key) => {
+        const [row, column] = key.split(":").map(Number);
+        return { row, column };
+      }),
+    ];
+
     if (hintTimeout !== null) {
       window.clearTimeout(hintTimeout);
       hintTimeout = null;
@@ -470,6 +473,7 @@
 
     hintedPair = [];
     invalidCells = new Set();
+    feedbackCells.forEach(updateCellState);
   }
 
   function persistBestScore() {
@@ -587,28 +591,57 @@
     }
   }
 
+  function findFirstValidPair(source = rows) {
+    for (let r1 = 0; r1 < source.length; r1 += 1) {
+      for (let c1 = 0; c1 < COLUMN_COUNT; c1 += 1) {
+        if (source[r1][c1] === null) {
+          continue;
+        }
+
+        for (let r2 = r1; r2 < source.length; r2 += 1) {
+          const firstColumn = r2 === r1 ? c1 + 1 : 0;
+          for (let c2 = firstColumn; c2 < COLUMN_COUNT; c2 += 1) {
+            if (isValidMatch(r1, c1, r2, c2, source)) {
+              return {
+                first: { row: r1, column: c1 },
+                second: { row: r2, column: c2 },
+                distance: Math.max(Math.abs(r2 - r1), Math.abs(c2 - c1)),
+              };
+            }
+          }
+        }
+      }
+    }
+
+    return null;
+  }
+
   function findHint() {
-    return findValidPairs()[0] || null;
+    return findFirstValidPair();
   }
 
   function hasAnyValidMoves() {
-    return findValidPairs().length > 0;
+    return findFirstValidPair() !== null;
   }
 
   function renderBoard() {
     board.replaceChildren();
+    cellSlots.clear();
 
     rows.forEach((row, rowIndex) => {
       const rowElement = document.createElement("div");
       rowElement.className = "number-match-row";
       rowElement.setAttribute("role", "row");
       rowElement.setAttribute("aria-label", `Row ${rowIndex + 1}`);
+      rowElement.dataset.row = String(rowIndex);
 
       row.forEach((value, columnIndex) => {
         const cell = { row: rowIndex, column: columnIndex };
         const cellElement = document.createElement("div");
         cellElement.className = "number-match-cell-slot";
         cellElement.setAttribute("role", "gridcell");
+        cellElement.dataset.row = String(rowIndex);
+        cellElement.dataset.column = String(columnIndex);
 
         if (value === null) {
           cellElement.classList.add("is-cleared");
@@ -618,7 +651,9 @@
           button.className = "number-match-cell";
           button.type = "button";
           button.textContent = String(value);
-          button.disabled = gameEnded || resolving;
+          button.dataset.row = String(rowIndex);
+          button.dataset.column = String(columnIndex);
+          button.disabled = gameEnded;
           button.setAttribute(
             "aria-label",
             `Row ${rowIndex + 1}, column ${columnIndex + 1}: ${value}${selectedCell && cellKey(selectedCell) === cellKey(cell) ? ", selected" : ""}`,
@@ -641,8 +676,8 @@
             button.classList.add("is-invalid");
           }
 
-          button.addEventListener("click", () => selectCell(cell));
           cellElement.appendChild(button);
+          cellSlots.set(cellKey(cell), cellElement);
         }
 
         rowElement.appendChild(cellElement);
@@ -653,9 +688,101 @@
 
     board.dataset.rows = String(rows.length);
     board.dataset.activeCount = String(activeNumberCount());
-    board.dataset.validPairCount = String(findValidPairs().length);
     board.dataset.state = gameEnded ? gameOutcome : resolving ? "resolving" : gameStarted ? "running" : "waiting";
+    board.classList.toggle("is-resolving", resolving);
+    board.setAttribute("aria-busy", String(resolving));
     updateHud();
+  }
+
+  function updateCellState(cell) {
+    const slot = cellSlots.get(cellKey(cell));
+    const button = slot?.querySelector("button");
+    const value = rows[cell.row]?.[cell.column];
+    if (!button || value === null || value === undefined) {
+      return;
+    }
+
+    const key = cellKey(cell);
+    const isSelected = Boolean(selectedCell && cellKey(selectedCell) === key);
+    button.classList.toggle("is-selected", isSelected);
+    button.classList.toggle("is-matched", matchedCells.has(key));
+    button.classList.toggle("is-hinted", pairIsHinted(cell));
+    button.classList.toggle("is-invalid", invalidCells.has(key));
+    button.dataset.row = String(cell.row);
+    button.dataset.column = String(cell.column);
+    button.disabled = gameEnded;
+    button.setAttribute(
+      "aria-label",
+      `Row ${cell.row + 1}, column ${cell.column + 1}: ${value}${isSelected ? ", selected" : ""}`,
+    );
+    button.setAttribute("aria-pressed", String(isSelected));
+  }
+
+  function updateCellStates(cells) {
+    cells.forEach(updateCellState);
+  }
+
+  function clearCellElement(cell) {
+    const slot = cellSlots.get(cellKey(cell));
+    if (!slot) {
+      console.error(`Could not find Number Match cell ${cellKey(cell)} while clearing it.`);
+      return;
+    }
+
+    slot.classList.add("is-cleared");
+    slot.setAttribute("aria-label", `Row ${cell.row + 1}, column ${cell.column + 1}: cleared`);
+    slot.replaceChildren();
+    cellSlots.delete(cellKey(cell));
+  }
+
+  function collapseClearedRows() {
+    const renderedRows = [...board.children];
+    const remainingRows = [];
+    let collapsedRows = 0;
+
+    rows.forEach((row, rowIndex) => {
+      if (row.every((value) => value === null)) {
+        renderedRows[rowIndex].remove();
+        collapsedRows += 1;
+      } else {
+        remainingRows.push(row);
+      }
+    });
+
+    if (collapsedRows === 0) {
+      board.dataset.activeCount = String(activeNumberCount());
+      return 0;
+    }
+
+    rows = remainingRows;
+    cellSlots.clear();
+    rows.forEach((row, rowIndex) => {
+      const rowElement = board.children[rowIndex];
+      rowElement.dataset.row = String(rowIndex);
+      rowElement.setAttribute("aria-label", `Row ${rowIndex + 1}`);
+
+      row.forEach((value, columnIndex) => {
+        const cell = { row: rowIndex, column: columnIndex };
+        const slot = rowElement.children[columnIndex];
+        slot.dataset.row = String(rowIndex);
+        slot.dataset.column = String(columnIndex);
+
+        if (value === null) {
+          slot.classList.add("is-cleared");
+          slot.setAttribute("aria-label", `Row ${rowIndex + 1}, column ${columnIndex + 1}: cleared`);
+          slot.replaceChildren();
+          return;
+        }
+
+        slot.classList.remove("is-cleared");
+        cellSlots.set(cellKey(cell), slot);
+        updateCellState(cell);
+      });
+    });
+
+    board.dataset.rows = String(rows.length);
+    board.dataset.activeCount = String(activeNumberCount());
+    return collapsedRows;
   }
 
   function fireCelebration(element) {
@@ -752,7 +879,13 @@
     finalTimeOutput.textContent = timeOutput.textContent;
     summary.hidden = false;
     setStatus("No more possible matches — Game Over!");
-    renderBoard();
+    board.dataset.state = gameOutcome;
+    board.classList.remove("is-resolving");
+    board.setAttribute("aria-busy", "false");
+    board.querySelectorAll(".number-match-cell").forEach((button) => {
+      button.disabled = true;
+    });
+    updateHud();
   }
 
   function awardPoints(points) {
@@ -778,8 +911,6 @@
       return;
     }
 
-    board.dataset.validPairCount = String(findValidPairs().length);
-
     if (!hasAnyValidMoves()) {
       if (addsRemaining === 0) {
         finishGame();
@@ -795,24 +926,38 @@
     selectedCell = null;
     resolving = true;
     matchedCells = new Set([cellKey(pair.first), cellKey(pair.second)]);
-    renderBoard();
-    const matchPoints = pair.distance === 1 ? STANDARD_MATCH_SCORE : LONG_MATCH_SCORE;
+    board.dataset.state = "resolving";
+    board.classList.add("is-resolving");
+    board.setAttribute("aria-busy", "true");
+    updateCellStates([pair.first, pair.second]);
+    updateHud();
+    const difficulty = DIFFICULTIES[selectedDifficulty];
+    const isDiagonalMatch = pair.first.row !== pair.second.row
+      && pair.first.column !== pair.second.column;
+    const isAdjacentMatch = pair.distance === 1 && !isDiagonalMatch;
+    const matchPoints = isAdjacentMatch ? difficulty.adjacentScore : difficulty.longScore;
     setStatus(`Pair matched: +${matchPoints} points. The numbers will clear in a moment.`);
 
     matchTimeout = window.setTimeout(() => {
       rows[pair.first.row][pair.first.column] = null;
       rows[pair.second.row][pair.second.column] = null;
+      clearCellElement(pair.first);
+      clearCellElement(pair.second);
       const clearedRows = rows.filter((row) => row.every((value) => value === null)).length;
-      rows = rows.filter((row) => row.some((value) => value !== null));
+      const rowBonus = clearedRows * difficulty.rowClearBonus;
+      collapseClearedRows();
       matchedCells = new Set();
       resolving = false;
       matchTimeout = null;
-
-      const rowBonus = clearedRows * ROW_CLEAR_BONUS;
+      board.classList.remove("is-resolving");
+      board.setAttribute("aria-busy", "false");
+      board.dataset.state = gameEnded ? gameOutcome : "running";
+      board.dataset.rows = String(rows.length);
+      board.dataset.activeCount = String(activeNumberCount());
+      updateHud();
       awardPoints(matchPoints + rowBonus);
 
       if (!gameEnded) {
-        renderBoard();
         if (rowBonus > 0) {
           setStatus(`Match +${matchPoints} · ${clearedRows} row-clear bonus +${rowBonus}.`);
         } else {
@@ -836,36 +981,40 @@
 
     if (!selectedCell) {
       selectedCell = cell;
-      renderBoard();
+      updateCellState(cell);
       setStatus(`Selected ${rows[cell.row][cell.column]}. Choose a second number.`);
       return;
     }
 
     if (cellKey(selectedCell) === cellKey(cell)) {
       selectedCell = null;
-      renderBoard();
+      updateCellState(cell);
       setStatus("Selection cleared. Choose two matching numbers.");
       return;
     }
 
     const first = selectedCell;
-    const pair = findValidPairs().find(
-      (validPair) => pairContains(validPair, first) && pairContains(validPair, cell),
-    );
-
-    if (pair) {
-      resolveMatch(pair);
+    if (isValidMatch(first.row, first.column, cell.row, cell.column)) {
+      resolveMatch({
+        first,
+        second: cell,
+        distance: Math.max(
+          Math.abs(first.row - cell.row),
+          Math.abs(first.column - cell.column),
+        ),
+      });
       return;
     }
 
+    clearFeedbackTimers();
     selectedCell = cell;
     invalidCells = new Set([cellKey(first), cellKey(cell)]);
-    renderBoard();
+    updateCellStates([first, cell]);
     setStatus("Those numbers do not make a valid connected pair.");
     invalidTimeout = window.setTimeout(() => {
       invalidCells = new Set();
       invalidTimeout = null;
-      renderBoard();
+      updateCellStates([first, cell]);
     }, 360);
   }
 
@@ -880,17 +1029,19 @@
       return;
     }
 
+    const previousSelection = selectedCell;
     clearFeedbackTimers();
     selectedCell = null;
     hintsRemaining -= 1;
     hintedPair = [pair.first, pair.second];
-    renderBoard();
+    updateCellStates([previousSelection, ...hintedPair].filter(Boolean));
+    updateHud();
     setStatus(`Hint: ${rows[pair.first.row][pair.first.column]} and ${rows[pair.second.row][pair.second.column]} are in a valid straight line.`);
 
     hintTimeout = window.setTimeout(() => {
       hintedPair = [];
       hintTimeout = null;
-      renderBoard();
+      updateCellStates([pair.first, pair.second]);
     }, 1300);
   }
 
@@ -958,6 +1109,7 @@
     });
     difficultyBadge.textContent = settings.label;
     difficultyDescription.textContent = settings.description;
+    difficultyScoring.textContent = `Adjacent match: +${settings.adjacentScore} · Longer line-of-sight match: +${settings.longScore} · Full row clear: +${settings.rowClearBonus}`;
   }
 
   function revealStage(panel) {
@@ -1001,9 +1153,27 @@
     revealStage(livePanel);
     summary.hidden = true;
     renderBoard();
-    setStatus("Find a straight-line pair. Adjacent matches earn 5, longer matches earn 10, and clearing a full row adds 15.");
+    const difficulty = DIFFICULTIES[selectedDifficulty];
+    setStatus(`Find a straight-line pair. Adjacent matches earn ${difficulty.adjacentScore}, longer matches earn ${difficulty.longScore}, and each cleared row adds ${difficulty.rowClearBonus}.`);
     startTimer();
   }
+
+  board.addEventListener("click", (event) => {
+    const target = event.target instanceof Element ? event.target : null;
+    const button = target?.closest(".number-match-cell");
+    if (!button || !board.contains(button)) {
+      return;
+    }
+
+    const row = Number(button.dataset.row);
+    const column = Number(button.dataset.column);
+    if (!Number.isInteger(row) || !Number.isInteger(column)) {
+      console.error("A Number Match cell is missing its board coordinates.");
+      return;
+    }
+
+    selectCell({ row, column });
+  });
 
   playButton.addEventListener("click", () => {
     teaser.hidden = true;
@@ -1050,6 +1220,7 @@
     }, 0);
   });
 
+  setDifficulty(selectedDifficulty);
   updateSoundButton();
   updateHud();
 })();

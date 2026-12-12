@@ -155,8 +155,6 @@
         context.fillStyle = star.color;
         context.strokeStyle = star.color;
         context.lineWidth = 0.45;
-        context.shadowColor = star.color;
-        context.shadowBlur = 3 + glintStrength * 4;
         drawSparkle(star.x, star.y, reach * 0.72);
         context.beginPath();
         context.moveTo(star.x - reach, star.y);
@@ -164,7 +162,6 @@
         context.moveTo(star.x, star.y - reach);
         context.lineTo(star.x, star.y + reach);
         context.stroke();
-        context.shadowBlur = 0;
       }
     }
   }
