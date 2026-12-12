@@ -236,6 +236,57 @@ p {
   overflow: visible;
   color: var(--color-gold);
   filter: drop-shadow(0 0 0.35rem rgba(246, 200, 95, 0.32));
+  animation: pleiades-float 7s ease-in-out infinite;
+}
+
+.pleiades-mark g path {
+  animation: pleiades-twinkle 3.8s ease-in-out infinite;
+}
+
+.pleiades-mark g path:nth-child(2) {
+  animation-delay: -1.2s;
+}
+
+.pleiades-mark g path:nth-child(3) {
+  animation-delay: -2.4s;
+}
+
+.pleiades-mark g path:nth-child(4) {
+  animation-delay: -0.8s;
+}
+
+.pleiades-mark g path:nth-child(5) {
+  animation-delay: -2s;
+}
+
+.pleiades-mark g path:nth-child(6) {
+  animation-delay: -3.1s;
+}
+
+.pleiades-mark g path:nth-child(7) {
+  animation-delay: -1.7s;
+}
+
+@keyframes pleiades-float {
+  0%,
+  100% {
+    transform: translateY(0) scale(1);
+  }
+  50% {
+    transform: translateY(-1.5px) scale(1.035);
+  }
+}
+
+@keyframes pleiades-twinkle {
+  0%,
+  100% {
+    opacity: 0.68;
+    filter: drop-shadow(0 0 0 rgba(255, 217, 142, 0));
+  }
+  50% {
+    opacity: 1;
+    filter: drop-shadow(0 0 3px rgba(255, 217, 142, 0.9));
+  }
 }
 
 .brand-mark {
@@ -1307,9 +1358,19 @@ body.modal-open {
   }
 }
 
+@media (min-width: 768px) {
+  .hero-grid--photo-left .hero-visual {
+    grid-area: 1 / 1;
+  }
+
+  .hero-grid--photo-left .hero-content {
+    grid-area: 1 / 2;
+  }
+}
+
 @media (min-width: 768px) and (max-width: 1023px) {
-  .hero-grid {
-    grid-template-columns: minmax(0, 1fr) minmax(320px, 385px);
+  .hero-grid--photo-left {
+    grid-template-columns: minmax(320px, 385px) minmax(0, 1fr);
     gap: clamp(1.75rem, 4vw, 2.5rem);
   }
 
@@ -1323,8 +1384,8 @@ body.modal-open {
 }
 
 @media (min-width: 900px) and (max-width: 1023px) {
-  .hero-grid {
-    grid-template-columns: minmax(0, 1fr) minmax(385px, 400px);
+  .hero-grid--photo-left {
+    grid-template-columns: minmax(385px, 400px) minmax(0, 1fr);
   }
 
   .profile-orbit {
@@ -1337,8 +1398,8 @@ body.modal-open {
 }
 
 @media (min-width: 1024px) {
-  .hero-grid {
-    grid-template-columns: minmax(0, 1fr) minmax(385px, 430px);
+  .hero-grid--photo-left {
+    grid-template-columns: minmax(385px, 430px) minmax(0, 1fr);
     gap: clamp(2.5rem, 5vw, 4.5rem);
   }
 
