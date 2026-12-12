@@ -76,6 +76,7 @@
   const hintButton = document.querySelector("#number-match-hint");
   const addButton = document.querySelector("#number-match-add");
   const restartButton = document.querySelector("#number-match-restart");
+  const soundButton = document.querySelector("#number-match-sound");
   const status = document.querySelector("#number-match-status");
   const summary = document.querySelector("#number-match-summary");
   const summaryTitle = document.querySelector("#number-match-summary-title");
@@ -108,6 +109,7 @@
     || !hintButton
     || !addButton
     || !restartButton
+    || !soundButton
     || !status
     || !summary
     || !summaryTitle
@@ -136,6 +138,7 @@
   const LONG_MATCH_SCORE = 10;
   const ROW_CLEAR_BONUS = 15;
   const BEST_SCORE_KEY = "ulkar-starlight-number-match-best-score";
+  const AudioContextConstructor = window.AudioContext || window.webkitAudioContext;
   const MATCH_GROUPS = [[1, 9], [2, 8], [3, 7], [4, 6], [5]];
   const DIFFICULTIES = {
     easy: {
@@ -210,6 +213,9 @@
   let resolving = false;
   let storageAvailable = true;
   let selectedDifficulty = "medium";
+  let soundEnabled = true;
+  let audioUnavailable = false;
+  let audioContext = null;
   let elapsedBeforePause = 0;
   let timerStartedAt = 0;
   let timerInterval = null;
@@ -491,6 +497,96 @@
     restartButton.disabled = !gameStarted;
   }
 
+  function updateSoundButton() {
+    soundButton.textContent = audioUnavailable
+      ? "🔇 Sound Unavailable"
+      : soundEnabled
+        ? "🔊 Sound On"
+        : "🔇 Muted";
+    soundButton.disabled = audioUnavailable;
+    soundButton.setAttribute("aria-pressed", String(soundEnabled && !audioUnavailable));
+  }
+
+  function ensureAudioContext() {
+    if (!soundEnabled || audioUnavailable) {
+      return null;
+    }
+
+    if (!AudioContextConstructor) {
+      audioUnavailable = true;
+      console.error("The Web Audio API is not supported in this browser.");
+      updateSoundButton();
+      return null;
+    }
+
+    if (!audioContext) {
+      try {
+        audioContext = new AudioContextConstructor();
+      } catch (error) {
+        audioUnavailable = true;
+        console.error("Could not initialize the Number Match audio context.", error);
+        updateSoundButton();
+        return null;
+      }
+    }
+
+    if (audioContext.state === "suspended") {
+      audioContext.resume().catch((error) => {
+        audioUnavailable = true;
+        console.error("Could not resume the Number Match audio context.", error);
+        updateSoundButton();
+      });
+    }
+
+    return audioContext;
+  }
+
+  function scheduleBellTone(context, frequency, startAt, duration, volume, waveform = "sine") {
+    const oscillator = context.createOscillator();
+    const envelope = context.createGain();
+    const fadeInAt = startAt + 0.025;
+    const fadeOutAt = startAt + duration;
+
+    oscillator.type = waveform;
+    oscillator.frequency.setValueAtTime(frequency, startAt);
+    envelope.gain.setValueAtTime(0.0001, startAt);
+    envelope.gain.exponentialRampToValueAtTime(volume, fadeInAt);
+    envelope.gain.exponentialRampToValueAtTime(0.0001, fadeOutAt);
+    oscillator.connect(envelope);
+    envelope.connect(context.destination);
+    oscillator.start(startAt);
+    oscillator.stop(fadeOutAt + 0.03);
+  }
+
+  function playMatchChime() {
+    const context = ensureAudioContext();
+    if (!context) {
+      return;
+    }
+
+    const now = context.currentTime;
+    scheduleBellTone(context, 880, now, 0.48, 0.045);
+    scheduleBellTone(context, 1320, now + 0.025, 0.4, 0.012);
+  }
+
+  function playChestArpeggio(isGrandChest) {
+    const context = ensureAudioContext();
+    if (!context) {
+      return;
+    }
+
+    const now = context.currentTime;
+    [523.25, 659.25, 783.99, 1046.5].forEach((frequency, index) => {
+      scheduleBellTone(context, frequency, now + index * 0.105, 0.58, 0.032);
+    });
+
+    if (isGrandChest) {
+      [523.25, 659.25, 783.99, 1046.5].forEach((frequency, index) => {
+        scheduleBellTone(context, frequency, now + 0.39, 0.9, index === 3 ? 0.025 : 0.018);
+      });
+    }
+  }
+
   function findHint() {
     return findValidPairs()[0] || null;
   }
@@ -625,6 +721,7 @@
         fireCelebration(chestNode);
       }
 
+      playChestArpeggio(chest.score === TARGET_SCORE);
       chestQueue.push(chest);
     });
 
@@ -694,6 +791,7 @@
 
   function resolveMatch(pair) {
     clearFeedbackTimers();
+    playMatchChime();
     selectedCell = null;
     resolving = true;
     matchedCells = new Set([cellKey(pair.first), cellKey(pair.second)]);
@@ -862,7 +960,15 @@
     difficultyDescription.textContent = settings.description;
   }
 
+  function revealStage(panel) {
+    panel.hidden = false;
+    panel.classList.remove("is-revealing");
+    window.requestAnimationFrame(() => panel.classList.add("is-revealing"));
+  }
+
   function startGame() {
+    ensureAudioContext();
+
     if (chestDialog.open) {
       chestDialog.close();
     }
@@ -892,7 +998,7 @@
 
     teaser.hidden = true;
     instructionsPanel.hidden = true;
-    livePanel.hidden = false;
+    revealStage(livePanel);
     summary.hidden = true;
     renderBoard();
     setStatus("Find a straight-line pair. Adjacent matches earn 5, longer matches earn 10, and clearing a full row adds 15.");
@@ -901,7 +1007,7 @@
 
   playButton.addEventListener("click", () => {
     teaser.hidden = true;
-    instructionsPanel.hidden = false;
+    revealStage(instructionsPanel);
     startButton.focus();
   });
   difficultyButtons.forEach((button) => {
@@ -911,6 +1017,13 @@
   });
   startButton.addEventListener("click", startGame);
   restartButton.addEventListener("click", startGame);
+  soundButton.addEventListener("click", () => {
+    soundEnabled = !soundEnabled;
+    updateSoundButton();
+    if (soundEnabled) {
+      ensureAudioContext();
+    }
+  });
   hintButton.addEventListener("click", giveHint);
   addButton.addEventListener("click", addThreeRows);
   tryAgainButton.addEventListener("click", startGame);
@@ -937,5 +1050,6 @@
     }, 0);
   });
 
+  updateSoundButton();
   updateHud();
 })();

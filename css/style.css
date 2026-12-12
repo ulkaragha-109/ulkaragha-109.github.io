@@ -1427,6 +1427,18 @@ body.modal-open {
   line-height: 1.55;
 }
 
+.number-match-instructions-heading {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.number-match-instructions-heading .number-match-difficulty {
+  margin: 0;
+}
+
 .number-match-stats {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -2061,6 +2073,78 @@ html.has-scroll-reveal [data-scroll-reveal].hero-visual.is-revealed {
     rgba(255, 255, 255, 0.025);
 }
 
+.number-match-teaser {
+  min-height: 15rem;
+  align-content: center;
+  justify-items: center;
+  gap: 1.25rem;
+  padding: clamp(1.4rem, 5vw, 2.25rem);
+  overflow: hidden;
+  border-color: rgba(246, 200, 95, 0.3);
+  background:
+    radial-gradient(ellipse at 50% 0, rgba(246, 200, 95, 0.16), transparent 58%),
+    radial-gradient(ellipse at 100% 100%, rgba(226, 217, 243, 0.08), transparent 52%),
+    rgba(255, 255, 255, 0.025);
+  text-align: center;
+}
+
+.number-match-teaser p {
+  max-width: 34rem;
+  color: var(--color-pearl);
+  font-size: clamp(0.9rem, 2vw, 1rem);
+  line-height: 1.55;
+}
+
+.number-match-preview-chests {
+  display: grid;
+  width: min(100%, 24rem);
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0.35rem;
+  margin: 0;
+  padding: 0.8rem 1rem;
+  border: 1px solid rgba(246, 200, 95, 0.16);
+  border-radius: 0.85rem;
+  background: rgba(5, 5, 8, 0.38);
+  list-style: none;
+}
+
+.number-match-preview-chests li {
+  display: grid;
+  min-width: 0;
+  justify-items: center;
+  gap: 0.22rem;
+  color: rgba(255, 230, 163, 0.74);
+  font-size: 0.7rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.number-match-preview-chests .treasure-chest-icon {
+  color: rgba(255, 230, 163, 0.78);
+  filter: drop-shadow(0 0 0.5rem rgba(246, 200, 95, 0.24));
+}
+
+.number-match-teaser #number-match-play {
+  box-shadow: 0 0 1.3rem rgba(246, 200, 95, 0.2);
+}
+
+.number-match-teaser.is-revealing,
+.number-match-instructions-panel.is-revealing,
+.number-match-live.is-revealing {
+  animation: number-match-stage-reveal 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes number-match-stage-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.99);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
 .number-match-teaser[hidden],
 .number-match-instructions-panel[hidden],
 .number-match-live[hidden] {
@@ -2082,6 +2166,10 @@ html.has-scroll-reveal [data-scroll-reveal].hero-visual.is-revealed {
 .number-match-instructions-panel .number-match-scoring {
   color: var(--color-muted);
   font-size: 0.76rem;
+}
+
+.number-match-instructions-panel .number-match-difficulty-description {
+  color: var(--color-muted);
 }
 
 .number-match-live {
@@ -2137,6 +2225,17 @@ html.has-scroll-reveal [data-scroll-reveal].hero-visual.is-revealed {
 
 .number-match-hud .button {
   justify-self: end;
+}
+
+.number-match-hud-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.45rem;
+}
+
+.number-match-hud-actions .button {
+  white-space: nowrap;
 }
 
 .treasure-milestones {
@@ -2483,7 +2582,7 @@ html.has-scroll-reveal [data-scroll-reveal].hero-visual.is-revealed {
     padding: 0.55rem 0.45rem;
   }
 
-  .number-match-hud .button {
+  .number-match-hud-actions {
     grid-column: 1 / -1;
     justify-self: end;
   }
