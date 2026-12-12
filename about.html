@@ -161,7 +161,7 @@
           <div class="section-heading quest-heading">
             <p class="eyebrow">10% Bonus · A little play</p>
             <h2 id="quest-title">Ulkar's Starlight Quest</h2>
-            <p>Follow five points in my journey, then try a small logic puzzle. Each star holds a chapter; the mini-Sudoku is just for fun.</p>
+            <p>Follow five points in my journey, then try a number-matching game. Each star holds a chapter; the game is just for fun.</p>
           </div>
 
           <div class="quest-grid">
@@ -180,10 +180,10 @@
 
               <ol class="constellation-path" id="constellation-path" aria-label="Milestone constellation">
                 <li>
-                  <button class="constellation-node" type="button" data-milestone="0" aria-label="Explore 2023: Binagadi Youth Camp" aria-pressed="false">
+                  <button class="constellation-node" type="button" data-milestone="0" aria-label="Explore 2023: Binagadi Youth House" aria-pressed="false">
                     <span class="constellation-node__star" aria-hidden="true">✦</span>
                   </button>
-                  <span class="constellation-label" aria-hidden="true">Binagadi Youth Camp</span>
+                  <span class="constellation-label" aria-hidden="true">Binagadi Youth House</span>
                 </li>
                 <li>
                   <button class="constellation-node" type="button" data-milestone="1" aria-label="Explore 2025: ADA Math and Volunteer Movement" aria-pressed="false">
@@ -218,24 +218,61 @@
               </div>
             </section>
 
-            <section class="card quest-card sudoku-card" aria-labelledby="sudoku-title">
-              <p class="quest-part-label">Part B · Mini-Sudoku</p>
-              <h3 id="sudoku-title">Starlight 4×4 Mini-Sudoku</h3>
-              <p class="quest-card__intro">Choose an empty square to cycle through 1–4. Each row, column, and 2×2 box needs one of each number.</p>
-
-              <div class="sudoku-grid" id="sudoku-board" role="group" aria-label="Playable 4 by 4 Sudoku board"></div>
-              <p id="sudoku-no-script" class="sudoku-status">Turn on JavaScript to play the mini-Sudoku.</p>
-
-              <div class="sudoku-actions">
-                <button class="button button-primary button-compact" id="check-solution" type="button">Check Solution</button>
-                <button class="button button-secondary button-compact" id="sudoku-hint" type="button">Hint</button>
-                <button class="button button-tertiary button-compact" id="sudoku-reset" type="button">Reset</button>
+            <section class="card quest-card number-match-card" aria-labelledby="number-match-title">
+              <p class="quest-part-label">Part B · Number Match</p>
+              <div class="number-match-heading">
+                <h3 id="number-match-title">Starlight Number Match</h3>
+                <span class="number-match-difficulty">Medium</span>
               </div>
-              <p class="sudoku-status" id="sudoku-status" aria-live="polite">Complete the grid or ask for a hint.</p>
 
-              <div class="fun-fact-badge" id="fun-fact-badge" role="status" hidden>
-                <strong>✦ Fun Fact Badge unlocked</strong>
-                <span>Sudoku is on my off-time list, along with drama and coming-of-age films.</span>
+              <p class="number-match-instructions" id="number-match-instructions">Select two numbers that are equal (e.g., 4 &amp; 4) or add up to 10 (e.g., 3 &amp; 7). Pairs match horizontally, vertically, diagonally, or across row-wraps when only cleared cells lie between them.</p>
+
+              <div class="number-match-stats" aria-label="Game statistics">
+                <div class="number-match-stat">
+                  <span>Score</span>
+                  <output id="number-match-score">0</output>
+                </div>
+                <div class="number-match-stat">
+                  <span>Best Score</span>
+                  <output id="number-match-best">0</output>
+                </div>
+                <div class="number-match-stat">
+                  <span>Time</span>
+                  <output id="number-match-time">00:00</output>
+                </div>
+              </div>
+
+              <div class="number-match-limits" aria-label="Remaining game tools">
+                <span>Hints: <output id="number-match-hints-left">3</output></span>
+                <span>Adds: <output id="number-match-adds-left">3</output></span>
+              </div>
+
+              <div class="number-match-board-shell">
+                <div class="number-match-board" id="number-match-board" role="grid" aria-label="Starlight Number Match board" aria-describedby="number-match-instructions"></div>
+              </div>
+              <p class="number-match-scoring">+10 per pair · +25 for a cleared row</p>
+              <p class="number-match-status" id="number-match-status" role="status" aria-live="polite">Find a matching pair to begin.</p>
+
+              <div class="number-match-controls">
+                <button class="button button-secondary button-compact" id="number-match-hint" type="button">Hint</button>
+                <button class="button button-secondary button-compact" id="number-match-add" type="button">+ Add Numbers</button>
+                <button class="button button-primary button-compact" id="number-match-new-game" type="button">New Game / Restart</button>
+              </div>
+
+              <div class="number-match-summary" id="number-match-summary" aria-live="polite" hidden>
+                <h4 id="number-match-summary-title"></h4>
+                <p id="number-match-summary-copy"></p>
+                <dl>
+                  <div><dt>Final Score</dt><dd id="number-match-final-score">0</dd></div>
+                  <div><dt>Best Score</dt><dd id="number-match-final-best">0</dd></div>
+                  <div><dt>Time</dt><dd id="number-match-final-time">00:00</dd></div>
+                </dl>
+                <button class="button button-primary button-compact" id="number-match-play-again" type="button">Play Again</button>
+              </div>
+
+              <div class="number-match-badge" id="number-match-badge" role="status" hidden>
+                <strong>✦ Number Match Master</strong>
+                <span>You cleared every number from the board.</span>
               </div>
             </section>
           </div>
