@@ -35,15 +35,15 @@
       x: Math.random() * width,
       y: Math.random() * height,
       radius: 0.35 + Math.random() * 0.85,
-      alpha: 0.25 + Math.random() * 0.5,
+      alpha: 0.3 + Math.random() * 0.55,
       phase: Math.random() * Math.PI * 2,
       frequency: 0.0007 + Math.random() * 0.0014,
-      twinkleRange: 0.78 + Math.random() * 0.22,
+      twinkleRange: 0.95 + Math.random() * 0.35,
       glintPhase: Math.random() * Math.PI * 2,
       glintFrequency: 0.00013 + Math.random() * 0.00022,
       hasGlints: Math.random() < 0.3,
-      driftX: (Math.random() - 0.5) * 0.0168,
-      driftY: (Math.random() - 0.5) * 0.0126,
+      driftX: (Math.random() - 0.5) * 0.0252,
+      driftY: (Math.random() - 0.5) * 0.0189,
       color: warm ? COLORS[1] : COLORS[0],
     };
   }
@@ -140,22 +140,22 @@
 
       const twinkle = 0.5 + Math.sin(time * star.frequency + star.phase) * 0.5;
       const glintWave = star.hasGlints
-        ? Math.pow(Math.max(0, Math.sin(time * star.glintFrequency + star.glintPhase)), 32)
+        ? Math.pow(Math.max(0, Math.sin(time * star.glintFrequency + star.glintPhase)), 18)
         : 0;
-      context.globalAlpha = Math.min(1, star.alpha * (0.12 + twinkle * star.twinkleRange + glintWave * 0.3));
+      context.globalAlpha = Math.min(1, star.alpha * (0.035 + twinkle * star.twinkleRange + glintWave * 0.42));
       context.fillStyle = star.color;
       context.beginPath();
       context.arc(star.x, star.y, star.radius, 0, Math.PI * 2);
       context.fill();
 
-      if (glintWave > 0.84) {
-        const glintStrength = (glintWave - 0.84) / 0.16;
-        const reach = star.radius * (1.8 + glintStrength * 2.4);
-        context.globalAlpha = star.alpha * glintStrength * 0.3;
+      if (glintWave > 0.72) {
+        const glintStrength = (glintWave - 0.72) / 0.28;
+        const reach = star.radius * (2 + glintStrength * 2.8);
+        context.globalAlpha = star.alpha * glintStrength * 0.42;
         context.strokeStyle = star.color;
-        context.lineWidth = 0.35;
+        context.lineWidth = 0.45;
         context.shadowColor = star.color;
-        context.shadowBlur = 2 + glintStrength * 3;
+        context.shadowBlur = 3 + glintStrength * 4;
         context.beginPath();
         context.moveTo(star.x - reach, star.y);
         context.lineTo(star.x + reach, star.y);

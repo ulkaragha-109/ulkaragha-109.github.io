@@ -1,5 +1,11 @@
 @import url("https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Syne:wght@400;500;600;700;800&display=swap");
 
+@property --card-edge-angle {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+
 :root {
   color-scheme: dark;
   --color-bg: #050508;
@@ -195,6 +201,26 @@ p {
   background-clip: text;
   color: transparent;
   -webkit-background-clip: text;
+}
+
+.brand > span,
+.hero-title .text-gradient {
+  display: inline-block;
+  background: linear-gradient(90deg, #ffffff, #f6c85f, #ffe6a3, #ffffff);
+  background-size: 250% auto;
+  background-clip: text;
+  color: transparent;
+  animation: name-shimmer 5.5s linear infinite;
+  -webkit-background-clip: text;
+}
+
+@keyframes name-shimmer {
+  from {
+    background-position: 0 50%;
+  }
+  to {
+    background-position: 100% 50%;
+  }
 }
 
 .site-header {
@@ -723,6 +749,7 @@ p {
 
 .card {
   position: relative;
+  isolation: isolate;
   padding: clamp(1.25rem, 3vw, 2rem);
   overflow: hidden;
   border: 1px solid var(--color-border);
@@ -732,10 +759,50 @@ p {
   transition: transform 220ms ease, border-color 220ms ease, box-shadow 220ms ease;
 }
 
+.card::before {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  padding: 1px;
+  border-radius: inherit;
+  background: conic-gradient(
+    from var(--card-edge-angle),
+    transparent 0deg 282deg,
+    rgba(246, 200, 95, 0.1) 300deg,
+    rgba(255, 230, 163, 0.68) 326deg,
+    rgba(226, 217, 243, 0.28) 343deg,
+    transparent 360deg
+  );
+  opacity: 0.44;
+  pointer-events: none;
+  content: "";
+  animation: card-edge-flow 12s linear infinite;
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+  transition: opacity 240ms ease;
+}
+
+.card > * {
+  position: relative;
+  z-index: 1;
+}
+
+@keyframes card-edge-flow {
+  to {
+    --card-edge-angle: 360deg;
+  }
+}
+
 .card:hover {
   transform: translateY(-5px);
   border-color: rgba(246, 200, 95, 0.36);
   box-shadow: var(--shadow-glow), 0 1rem 3rem rgba(0, 0, 0, 0.22);
+}
+
+.card:hover::before {
+  opacity: 0.82;
 }
 
 .card > :last-child {
@@ -1372,16 +1439,16 @@ body.modal-open {
 
 html.has-scroll-reveal [data-scroll-reveal] {
   opacity: 0;
-  transform: translateY(22px);
+  translate: 0 22px;
   transition:
     opacity 620ms cubic-bezier(0.2, 0.7, 0.2, 1),
-    transform 620ms cubic-bezier(0.2, 0.7, 0.2, 1);
+    translate 620ms cubic-bezier(0.2, 0.7, 0.2, 1);
   transition-delay: var(--scroll-reveal-delay, 0ms);
 }
 
 html.has-scroll-reveal [data-scroll-reveal].is-revealed {
   opacity: 1;
-  transform: translateY(0);
+  translate: 0 0;
 }
 
 @media (max-width: 900px) {
@@ -1590,7 +1657,7 @@ html.has-scroll-reveal [data-scroll-reveal].is-revealed {
 
   html.has-scroll-reveal [data-scroll-reveal] {
     opacity: 1;
-    transform: none;
+    translate: none;
     transition: none;
   }
 }
