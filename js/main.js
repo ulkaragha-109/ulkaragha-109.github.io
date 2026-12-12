@@ -197,12 +197,11 @@ document.querySelectorAll("[data-copy-email]").forEach((copyButton) => {
 });
 
 const revealTargetSelector = [
-  "main > section",
+  "main > section:not(.hero)",
   "main > section .hero-content",
   "main > section .hero-visual",
   "main > section .section-heading",
-  "main > section .card:not(.volunteer-card)",
-  "main > section .volunteer-list > li",
+  "main > section .card",
 ].join(", ");
 const revealTargets = [...document.querySelectorAll(revealTargetSelector)];
 const prefersReducedMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
@@ -225,8 +224,10 @@ if (revealTargets.length && "IntersectionObserver" in window && !prefersReducedM
 
   revealTargets.forEach((target) => {
     target.dataset.scrollReveal = "true";
-    const siblings = [...target.parentElement.children].filter((sibling) => sibling.matches(revealTargetSelector));
-    target.style.setProperty("--scroll-reveal-delay", `${Math.min(siblings.indexOf(target), 4) * 75}ms`);
+    const staggerGroup = target.closest(".hero-grid, .content-grid, .project-grid, .contact-grid, .quest-grid, .volunteer-list")
+      || target.parentElement;
+    const siblings = [...staggerGroup.querySelectorAll(revealTargetSelector)];
+    target.style.setProperty("--scroll-reveal-delay", `${Math.min(siblings.indexOf(target) + 1, 3) * 100}ms`);
 
     const bounds = target.getBoundingClientRect();
     if (bounds.top < window.innerHeight * 0.92 && bounds.bottom > 0) {

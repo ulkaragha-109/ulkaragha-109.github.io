@@ -35,15 +35,14 @@
       x: Math.random() * width,
       y: Math.random() * height,
       radius: 0.35 + Math.random() * 0.85,
-      alpha: 0.3 + Math.random() * 0.55,
+      alpha: 0.75 + Math.random() * 0.25,
       phase: Math.random() * Math.PI * 2,
       frequency: 0.0007 + Math.random() * 0.0014,
-      twinkleRange: 0.95 + Math.random() * 0.35,
       glintPhase: Math.random() * Math.PI * 2,
       glintFrequency: 0.00013 + Math.random() * 0.00022,
       hasGlints: Math.random() < 0.3,
-      driftX: (Math.random() - 0.5) * 0.0252,
-      driftY: (Math.random() - 0.5) * 0.0189,
+      driftX: (Math.random() - 0.5) * 0.0504,
+      driftY: (Math.random() - 0.5) * 0.0378,
       color: warm ? COLORS[1] : COLORS[0],
     };
   }
@@ -142,20 +141,23 @@
       const glintWave = star.hasGlints
         ? Math.pow(Math.max(0, Math.sin(time * star.glintFrequency + star.glintPhase)), 18)
         : 0;
-      context.globalAlpha = Math.min(1, star.alpha * (0.035 + twinkle * star.twinkleRange + glintWave * 0.42));
+      const opacity = 0.15 + twinkle * (star.alpha - 0.15);
+      context.globalAlpha = Math.min(1, opacity + glintWave * 0.12);
       context.fillStyle = star.color;
       context.beginPath();
       context.arc(star.x, star.y, star.radius, 0, Math.PI * 2);
       context.fill();
 
-      if (glintWave > 0.72) {
+      if (glintWave > 0.72 && twinkle > 0.84) {
         const glintStrength = (glintWave - 0.72) / 0.28;
         const reach = star.radius * (2 + glintStrength * 2.8);
         context.globalAlpha = star.alpha * glintStrength * 0.42;
+        context.fillStyle = star.color;
         context.strokeStyle = star.color;
         context.lineWidth = 0.45;
         context.shadowColor = star.color;
         context.shadowBlur = 3 + glintStrength * 4;
+        drawSparkle(star.x, star.y, reach * 0.72);
         context.beginPath();
         context.moveTo(star.x - reach, star.y);
         context.lineTo(star.x + reach, star.y);
