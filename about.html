@@ -234,8 +234,8 @@
 
               <section class="number-match-instructions-panel" id="number-match-instructions-panel" aria-labelledby="number-match-instructions-title" hidden>
                 <h4 id="number-match-instructions-title">Game Instructions</h4>
-                <p>Connect equal numbers or pairs that add up to 10 along horizontal, vertical, diagonal, or zigzag/row-wrap paths. Only cleared cells may lie between your selections. Reach 500 points to win; every 100 points opens a treasure chest with a personal fact.</p>
-                <p class="number-match-scoring">Standard match: +10 · Diagonal/cross-gap match: +15 · Full row clear: +25</p>
+                <p>Match equal numbers or pairs that add up to 10 only in the same row, same column, or a straight 45° diagonal. Every cell strictly between your selections must be empty; row-wraps and bends do not count. Reach 500 points to open the Grand Chest. You have Hint (3/3) and + Add 3 Rows (3/3).</p>
+                <p class="number-match-scoring">Adjacent match: +5 · Longer line-of-sight match: +10 · Full row clear: +15</p>
                 <button class="button button-primary button-compact" id="number-match-start" type="button">Start Game</button>
               </section>
 
@@ -288,7 +288,7 @@
                 <div class="number-match-board-shell">
                   <div class="number-match-board" id="number-match-board" role="grid" aria-label="Starlight Number Match board" aria-describedby="number-match-game-rules"></div>
                 </div>
-                <p class="number-match-game-rules" id="number-match-game-rules">Choose two connected matching numbers. Cleared cells leave a path through the grid.</p>
+                <p class="number-match-game-rules" id="number-match-game-rules">Match along a straight row, column, or 45° diagonal; all cells between the numbers must be cleared.</p>
                 <p class="number-match-status" id="number-match-status" role="status" aria-live="polite">Find a matching pair.</p>
 
                 <div class="number-match-controls">
@@ -309,10 +309,24 @@
               </div>
 
               <dialog class="treasure-dialog" id="number-match-chest-dialog" aria-labelledby="number-match-chest-title" aria-describedby="number-match-chest-copy">
-                <p class="eyebrow" id="number-match-chest-label">Treasure Chest</p>
-                <h4 id="number-match-chest-title"></h4>
-                <p id="number-match-chest-copy"></p>
-                <button class="button button-primary button-compact" id="number-match-chest-close" type="button">Continue</button>
+                <div class="treasure-dialog__card">
+                  <div class="treasure-dialog__chest" aria-hidden="true">
+                    <svg viewBox="0 0 64 56">
+                      <path class="treasure-dialog__lid" d="M8 20 13 7h38l5 13"></path>
+                      <path d="M6 20h52v29H6zM6 29h52M32 29v20M28 37h8"></path>
+                    </svg>
+                    <span class="treasure-dialog__sparkle treasure-dialog__sparkle--one">✦</span>
+                    <span class="treasure-dialog__sparkle treasure-dialog__sparkle--two">✧</span>
+                    <span class="treasure-dialog__sparkle treasure-dialog__sparkle--three">✦</span>
+                  </div>
+                  <p class="eyebrow" id="number-match-chest-label">Treasure Chest</p>
+                  <h4 id="number-match-chest-title"></h4>
+                  <p id="number-match-chest-copy"></p>
+                  <div class="treasure-dialog__actions">
+                    <button class="button button-primary button-compact" id="number-match-chest-close" type="button">Continue Playing</button>
+                    <button class="button button-secondary button-compact" id="number-match-chest-finish" type="button" hidden>Finish &amp; Reset</button>
+                  </div>
+                </div>
               </dialog>
             </section>
           </div>

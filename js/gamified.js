@@ -86,6 +86,7 @@
   const chestDialogTitle = document.querySelector("#number-match-chest-title");
   const chestDialogCopy = document.querySelector("#number-match-chest-copy");
   const chestDialogClose = document.querySelector("#number-match-chest-close");
+  const chestDialogFinish = document.querySelector("#number-match-chest-finish");
   const chestNodes = [...document.querySelectorAll(".treasure-milestone")];
 
   if (
@@ -114,31 +115,23 @@
     || !chestDialogTitle
     || !chestDialogCopy
     || !chestDialogClose
+    || !chestDialogFinish
     || chestNodes.length !== 5
   ) {
     return;
   }
 
   const COLUMN_COUNT = 9;
-  const INITIAL_ROW_COUNT = 6;
+  const INITIAL_ROW_COUNT = 8;
   const ADD_ROW_COUNT = 3;
   const STARTING_HINTS = 3;
   const STARTING_ADDS = 3;
   const TARGET_SCORE = 500;
-  const STANDARD_MATCH_SCORE = 10;
-  const SPECIAL_MATCH_SCORE = 15;
-  const ROW_CLEAR_BONUS = 25;
+  const STANDARD_MATCH_SCORE = 5;
+  const LONG_MATCH_SCORE = 10;
+  const ROW_CLEAR_BONUS = 15;
   const BEST_SCORE_KEY = "ulkar-starlight-number-match-best-score";
-  const DIRECTIONS = [
-    [-1, -1],
-    [-1, 0],
-    [-1, 1],
-    [0, -1],
-    [0, 1],
-    [1, -1],
-    [1, 0],
-    [1, 1],
-  ];
+  const MATCH_GROUPS = [[1, 9], [2, 8], [3, 7], [4, 6], [5]];
   const chestFacts = [
     {
       score: 100,
@@ -156,19 +149,19 @@
       score: 300,
       label: "Chest 3 — Why Starlight?",
       title: "Why Starlight?",
-      copy: "My name, Ulkar (Ülkər), means the Pleiades star cluster—which is the exact reason this entire website is designed around a dark cosmic sky and glowing starlight.",
+      copy: "My name, Ulkar (Ülkər), means the Pleiades star cluster—which is why this entire website is built around a dark night sky and glowing starlight.",
     },
     {
       score: 400,
-      label: "Chest 4 — Favorite Recharge",
-      title: "Favorite Recharge",
-      copy: "Outside of classes, my favorite way to recharge is listening to music, getting good sleep, and playing this exact Number Match puzzle!",
+      label: "Chest 4 — University Entrance Exam",
+      title: "University Entrance Exam",
+      copy: "On Azerbaijan's State Examination Center (DİM) university entrance exam, I scored 648.5 out of 700—and honestly, I ended up at ADA University somewhat unexpectedly, though it has turned into an unforgettable part of my journey.",
     },
     {
       score: TARGET_SCORE,
-      label: "Grand Chest — Game Complete",
-      title: "Game Complete",
-      copy: "You are a genius! You completed the game successfully and learned plenty about me—congratulations!",
+      label: "Grand Chest — 500-Point Challenge",
+      title: "Grand Golden Chest",
+      copy: "You are a genius! You completed the 500-point challenge and learned plenty about me—congratulations!",
     },
   ];
   const chestNodeByScore = new Map(
@@ -191,7 +184,8 @@
   let gameOutcome = "waiting";
   let resolving = false;
   let storageAvailable = true;
-  let startedAt = 0;
+  let elapsedBeforePause = 0;
+  let timerStartedAt = 0;
   let timerInterval = null;
   let matchTimeout = null;
   let hintTimeout = null;
@@ -200,7 +194,7 @@
   try {
     const storedBest = Number(window.localStorage.getItem(BEST_SCORE_KEY));
     if (Number.isFinite(storedBest) && storedBest >= 0) {
-      bestScore = Math.min(TARGET_SCORE, Math.floor(storedBest));
+      bestScore = Math.floor(storedBest);
     }
   } catch (error) {
     storageAvailable = false;
@@ -222,7 +216,8 @@
   }
 
   function elapsedTime() {
-    return Math.max(0, Date.now() - startedAt);
+    const activeTime = timerStartedAt === 0 ? 0 : Date.now() - timerStartedAt;
+    return Math.max(0, elapsedBeforePause + activeTime);
   }
 
   function updateTimer() {
@@ -236,12 +231,18 @@
       window.clearInterval(timerInterval);
     }
 
-    startedAt = Date.now();
+    elapsedBeforePause = 0;
+    timerStartedAt = Date.now();
     timeOutput.textContent = "00:00";
     timerInterval = window.setInterval(updateTimer, 1000);
   }
 
-  function stopTimer() {
+  function pauseTimer() {
+    if (timerStartedAt !== 0) {
+      elapsedBeforePause += Date.now() - timerStartedAt;
+      timerStartedAt = 0;
+    }
+
     if (timerInterval !== null) {
       window.clearInterval(timerInterval);
       timerInterval = null;
@@ -250,6 +251,19 @@
     if (gameStarted) {
       timeOutput.textContent = formatTime(elapsedTime());
     }
+  }
+
+  function resumeTimer() {
+    if (!gameStarted || gameEnded || timerStartedAt !== 0) {
+      return;
+    }
+
+    timerStartedAt = Date.now();
+    timerInterval = window.setInterval(updateTimer, 1000);
+  }
+
+  function stopTimer() {
+    pauseTimer();
   }
 
   function activeNumberCount(source = rows) {
@@ -263,89 +277,66 @@
     return first === second || first + second === 10;
   }
 
-  function addPair(pairs, seenPairs, first, second, special) {
-    const firstKey = `${first.row}:${first.column}`;
-    const secondKey = `${second.row}:${second.column}`;
-    const key = [firstKey, secondKey].sort().join("|");
-
-    if (!seenPairs.has(key)) {
-      seenPairs.add(key);
-      pairs.push({ first, second, special });
+  function isValidMatch(r1, c1, r2, c2, source = rows) {
+    if (
+      r1 === r2 && c1 === c2
+      || r1 < 0 || r1 >= source.length
+      || r2 < 0 || r2 >= source.length
+      || c1 < 0 || c1 >= COLUMN_COUNT
+      || c2 < 0 || c2 >= COLUMN_COUNT
+    ) {
+      return false;
     }
+
+    const rowDifference = r2 - r1;
+    const columnDifference = c2 - c1;
+    const distance = Math.max(Math.abs(rowDifference), Math.abs(columnDifference));
+    if (
+      distance === 0
+      || !(rowDifference === 0 || columnDifference === 0 || Math.abs(rowDifference) === Math.abs(columnDifference))
+    ) {
+      return false;
+    }
+
+    const firstValue = source[r1][c1];
+    const secondValue = source[r2][c2];
+    if (firstValue === null || secondValue === null || !canMatch(firstValue, secondValue)) {
+      return false;
+    }
+
+    const rowStep = Math.sign(rowDifference);
+    const columnStep = Math.sign(columnDifference);
+    for (let step = 1; step < distance; step += 1) {
+      if (source[r1 + rowStep * step][c1 + columnStep * step] !== null) {
+        return false;
+      }
+    }
+
+    return true;
   }
 
   function findValidPairs(source = rows) {
     const pairs = [];
-    const seenPairs = new Set();
-    const rowCount = source.length;
 
-    for (let row = 0; row < rowCount; row += 1) {
-      for (let column = 0; column < COLUMN_COUNT; column += 1) {
-        const startingValue = source[row][column];
-        if (startingValue === null) {
+    for (let r1 = 0; r1 < source.length; r1 += 1) {
+      for (let c1 = 0; c1 < COLUMN_COUNT; c1 += 1) {
+        if (source[r1][c1] === null) {
           continue;
         }
 
-        const queue = [{ row, column, distance: 0, specialPath: false }];
-        const visited = new Set([`${row}:${column}`]);
+        for (let r2 = r1; r2 < source.length; r2 += 1) {
+          const firstColumn = r2 === r1 ? c1 + 1 : 0;
+          for (let c2 = firstColumn; c2 < COLUMN_COUNT; c2 += 1) {
+            if (!isValidMatch(r1, c1, r2, c2, source)) {
+              continue;
+            }
 
-        for (let queueIndex = 0; queueIndex < queue.length; queueIndex += 1) {
-          const current = queue[queueIndex];
-          const neighbors = DIRECTIONS.map(([rowStep, columnStep]) => ({
-            row: current.row + rowStep,
-            column: current.column + columnStep,
-            wrapped: false,
-          }));
-
-          if (current.column === 0 && current.row > 0) {
-            neighbors.push({ row: current.row - 1, column: COLUMN_COUNT - 1, wrapped: true });
+            pairs.push({
+              first: { row: r1, column: c1 },
+              second: { row: r2, column: c2 },
+              distance: Math.max(Math.abs(r2 - r1), Math.abs(c2 - c1)),
+            });
           }
-          if (current.column === COLUMN_COUNT - 1 && current.row < rowCount - 1) {
-            neighbors.push({ row: current.row + 1, column: 0, wrapped: true });
-          }
-
-          neighbors.forEach((neighbor) => {
-            if (
-              neighbor.row < 0
-              || neighbor.row >= rowCount
-              || neighbor.column < 0
-              || neighbor.column >= COLUMN_COUNT
-            ) {
-              return;
-            }
-
-            const key = `${neighbor.row}:${neighbor.column}`;
-            if (visited.has(key)) {
-              return;
-            }
-
-            const nextValue = source[neighbor.row][neighbor.column];
-            const diagonal = !neighbor.wrapped
-              && neighbor.row !== current.row
-              && neighbor.column !== current.column;
-            const specialPath = current.specialPath
-              || current.distance > 0
-              || diagonal
-              || neighbor.wrapped;
-
-            if (nextValue === null) {
-              visited.add(key);
-              queue.push({
-                row: neighbor.row,
-                column: neighbor.column,
-                distance: current.distance + 1,
-                specialPath,
-              });
-            } else if (canMatch(startingValue, nextValue)) {
-              addPair(
-                pairs,
-                seenPairs,
-                { row, column },
-                { row: neighbor.row, column: neighbor.column },
-                specialPath,
-              );
-            }
-          });
         }
       }
     }
@@ -354,26 +345,57 @@
   }
 
   function makeStartingBoard() {
-    let bestCandidate = [];
-    let bestPairCount = -1;
+    const candidate = Array.from({ length: INITIAL_ROW_COUNT }, (_, row) => (
+      Array.from({ length: COLUMN_COUNT }, (_, column) => {
+        const group = MATCH_GROUPS[(row * 2 + column) % MATCH_GROUPS.length];
+        return group[Math.floor(Math.random() * group.length)];
+      })
+    ));
+    const candidateEdges = [];
 
-    for (let attempt = 0; attempt < 100; attempt += 1) {
-      const candidate = Array.from({ length: INITIAL_ROW_COUNT }, () => (
-        Array.from({ length: COLUMN_COUNT }, () => Math.floor(Math.random() * 9) + 1)
-      ));
-      const pairCount = findValidPairs(candidate).length;
-
-      if (pairCount > bestPairCount) {
-        bestCandidate = candidate;
-        bestPairCount = pairCount;
-      }
-
-      if (pairCount >= 12) {
-        return candidate;
+    for (let row = 0; row < INITIAL_ROW_COUNT; row += 1) {
+      for (let column = 0; column < COLUMN_COUNT; column += 1) {
+        [[0, 1], [1, -1], [1, 0], [1, 1]].forEach(([rowStep, columnStep]) => {
+          const nextRow = row + rowStep;
+          const nextColumn = column + columnStep;
+          if (nextRow < INITIAL_ROW_COUNT && nextColumn >= 0 && nextColumn < COLUMN_COUNT) {
+            candidateEdges.push([
+              { row, column },
+              { row: nextRow, column: nextColumn },
+            ]);
+          }
+        });
       }
     }
 
-    return bestCandidate;
+    for (let index = candidateEdges.length - 1; index > 0; index -= 1) {
+      const swapIndex = Math.floor(Math.random() * (index + 1));
+      [candidateEdges[index], candidateEdges[swapIndex]] = [candidateEdges[swapIndex], candidateEdges[index]];
+    }
+
+    const seededCells = new Set();
+    let seededPairs = 0;
+    const targetSeededPairs = 5;
+
+    candidateEdges.forEach(([first, second]) => {
+      if (seededPairs >= targetSeededPairs || seededCells.has(`${first.row}:${first.column}`) || seededCells.has(`${second.row}:${second.column}`)) {
+        return;
+      }
+
+      const previousValue = candidate[second.row][second.column];
+      const previousPairCount = findValidPairs(candidate).length;
+      candidate[second.row][second.column] = candidate[first.row][first.column];
+
+      if (findValidPairs(candidate).length === previousPairCount + 1) {
+        seededPairs += 1;
+        seededCells.add(`${first.row}:${first.column}`);
+        seededCells.add(`${second.row}:${second.column}`);
+      } else {
+        candidate[second.row][second.column] = previousValue;
+      }
+    });
+
+    return candidate;
   }
 
   function cellKey(cell) {
@@ -425,6 +447,14 @@
     hintButton.disabled = !gameStarted || gameEnded || resolving || hintsRemaining === 0;
     addButton.disabled = !gameStarted || gameEnded || resolving || addsRemaining === 0;
     restartButton.disabled = !gameStarted;
+  }
+
+  function findHint() {
+    return findValidPairs()[0] || null;
+  }
+
+  function hasAnyValidMoves() {
+    return findValidPairs().length > 0;
   }
 
   function renderBoard() {
@@ -506,11 +536,28 @@
     }
 
     const chest = chestQueue.shift();
-    chestDialogLabel.textContent = chest.score === TARGET_SCORE
-      ? "Final Victory Chest"
-      : `Chest ${chest.score / 100} · ${chest.label.split("—")[1].trim()}`;
+    const isGrandChest = chest.score === TARGET_SCORE;
+    pauseTimer();
+    chestDialogLabel.textContent = isGrandChest
+      ? "Grand Chest · 500-Point Milestone"
+      : chest.label;
     chestDialogTitle.textContent = chest.title;
-    chestDialogCopy.textContent = chest.copy;
+    const highlightedPhrase = "648.5 out of 700";
+    const highlightIndex = chest.copy.indexOf(highlightedPhrase);
+    if (highlightIndex >= 0) {
+      const emphasis = document.createElement("strong");
+      emphasis.textContent = highlightedPhrase;
+      chestDialogCopy.replaceChildren(
+        document.createTextNode(chest.copy.slice(0, highlightIndex)),
+        emphasis,
+        document.createTextNode(chest.copy.slice(highlightIndex + highlightedPhrase.length)),
+      );
+    } else {
+      chestDialogCopy.textContent = chest.copy;
+    }
+    chestDialogFinish.hidden = !isGrandChest;
+    chestDialogClose.textContent = "Continue Playing";
+    chestDialog.returnValue = "";
     chestDialog.showModal();
     chestDialogClose.focus();
   }
@@ -542,13 +589,13 @@
     openNextChest();
   }
 
-  function finishGame(outcome) {
+  function finishGame() {
     if (gameEnded) {
       return;
     }
 
     gameEnded = true;
-    gameOutcome = outcome;
+    gameOutcome = "game-over";
     resolving = false;
 
     if (matchTimeout !== null) {
@@ -559,53 +606,44 @@
     clearFeedbackTimers();
     persistBestScore();
     stopTimer();
-    summaryTitle.textContent = outcome === "victory"
-      ? "Victory — 500 points reached!"
-      : "No more possible matches — Game Over!";
-    summaryCopy.textContent = outcome === "victory"
-      ? "You are a genius! You completed the game successfully and learned plenty about me—congratulations!"
-      : "There are no valid pairs left, and no Add 3 Rows uses remain.";
+    summaryTitle.textContent = "No more possible matches — Game Over!";
+    summaryCopy.textContent = "There are no valid pairs left, and no Add 3 Rows uses remain.";
     finalScoreOutput.textContent = String(score);
     finalBestOutput.textContent = String(bestScore);
     finalTimeOutput.textContent = timeOutput.textContent;
     summary.hidden = false;
-    setStatus(outcome === "victory" ? "The Grand Chest is open. Congratulations!" : "No more possible matches — Game Over!");
+    setStatus("No more possible matches — Game Over!");
     renderBoard();
   }
 
   function awardPoints(points) {
     const previousScore = score;
-    score = Math.min(TARGET_SCORE, score + points);
+    score += points;
     persistBestScore();
     updateHud();
     unlockReachedChests(previousScore, score);
-
-    if (score >= TARGET_SCORE) {
-      finishGame("victory");
-    }
   }
 
   function evaluateMoves() {
-    if (!gameStarted || gameEnded) {
+    if (!gameStarted || gameEnded || chestDialog.open) {
       return;
     }
 
     const remaining = activeNumberCount();
     if (remaining === 0) {
       if (addsRemaining === 0) {
-        finishGame("game-over");
+        finishGame();
       } else {
         setStatus("The board is clear, but 500 points are still needed. Use + Add 3 Rows to continue.");
       }
       return;
     }
 
-    const pairCount = findValidPairs().length;
-    board.dataset.validPairCount = String(pairCount);
+    board.dataset.validPairCount = String(findValidPairs().length);
 
-    if (pairCount === 0) {
+    if (!hasAnyValidMoves()) {
       if (addsRemaining === 0) {
-        finishGame("game-over");
+        finishGame();
       } else {
         setStatus("No valid pairs remain. Use + Add 3 Rows to continue.");
       }
@@ -618,7 +656,7 @@
     resolving = true;
     matchedCells = new Set([cellKey(pair.first), cellKey(pair.second)]);
     renderBoard();
-    const matchPoints = pair.special ? SPECIAL_MATCH_SCORE : STANDARD_MATCH_SCORE;
+    const matchPoints = pair.distance === 1 ? STANDARD_MATCH_SCORE : LONG_MATCH_SCORE;
     setStatus(`Pair matched: +${matchPoints} points. The numbers will clear in a moment.`);
 
     matchTimeout = window.setTimeout(() => {
@@ -696,7 +734,7 @@
       return;
     }
 
-    const [pair] = findValidPairs();
+    const pair = findHint();
     if (!pair) {
       evaluateMoves();
       return;
@@ -707,7 +745,7 @@
     hintsRemaining -= 1;
     hintedPair = [pair.first, pair.second];
     renderBoard();
-    setStatus(`Hint: ${rows[pair.first.row][pair.first.column]} and ${rows[pair.second.row][pair.second.column]} are a valid pair.`);
+    setStatus(`Hint: ${rows[pair.first.row][pair.first.column]} and ${rows[pair.second.row][pair.second.column]} are in a valid straight line.`);
 
     hintTimeout = window.setTimeout(() => {
       hintedPair = [];
@@ -798,7 +836,7 @@
     livePanel.hidden = false;
     summary.hidden = true;
     renderBoard();
-    setStatus("Find a pair to begin. Standard matches earn 10, special matches 15, and full rows add 25.");
+    setStatus("Find a straight-line pair. Adjacent matches earn 5, longer matches earn 10, and clearing a full row adds 15.");
     startTimer();
   }
 
@@ -812,8 +850,28 @@
   hintButton.addEventListener("click", giveHint);
   addButton.addEventListener("click", addThreeRows);
   tryAgainButton.addEventListener("click", startGame);
-  chestDialogClose.addEventListener("click", () => chestDialog.close());
-  chestDialog.addEventListener("close", () => window.setTimeout(openNextChest, 0));
+  chestDialogClose.addEventListener("click", () => chestDialog.close("continue"));
+  chestDialogFinish.addEventListener("click", () => {
+    persistBestScore();
+    stopTimer();
+    chestDialog.close("reset");
+  });
+  chestDialog.addEventListener("close", () => {
+    window.setTimeout(() => {
+      if (chestDialog.returnValue === "reset") {
+        startGame();
+        return;
+      }
+
+      if (chestQueue.length > 0) {
+        openNextChest();
+        return;
+      }
+
+      resumeTimer();
+      evaluateMoves();
+    }, 0);
+  });
 
   updateHud();
 })();
