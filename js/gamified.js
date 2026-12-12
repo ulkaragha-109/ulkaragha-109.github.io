@@ -61,61 +61,119 @@
     });
   }
 
+  const teaser = document.querySelector("#number-match-teaser");
+  const playButton = document.querySelector("#number-match-play");
+  const instructionsPanel = document.querySelector("#number-match-instructions-panel");
+  const startButton = document.querySelector("#number-match-start");
+  const livePanel = document.querySelector("#number-match-live");
   const board = document.querySelector("#number-match-board");
   const scoreOutput = document.querySelector("#number-match-score");
   const bestOutput = document.querySelector("#number-match-best");
   const timeOutput = document.querySelector("#number-match-time");
-  const hintsOutput = document.querySelector("#number-match-hints-left");
-  const addsOutput = document.querySelector("#number-match-adds-left");
-  const status = document.querySelector("#number-match-status");
   const hintButton = document.querySelector("#number-match-hint");
   const addButton = document.querySelector("#number-match-add");
-  const newGameButton = document.querySelector("#number-match-new-game");
+  const restartButton = document.querySelector("#number-match-restart");
+  const status = document.querySelector("#number-match-status");
   const summary = document.querySelector("#number-match-summary");
   const summaryTitle = document.querySelector("#number-match-summary-title");
   const summaryCopy = document.querySelector("#number-match-summary-copy");
   const finalScoreOutput = document.querySelector("#number-match-final-score");
   const finalBestOutput = document.querySelector("#number-match-final-best");
   const finalTimeOutput = document.querySelector("#number-match-final-time");
-  const playAgainButton = document.querySelector("#number-match-play-again");
-  const badge = document.querySelector("#number-match-badge");
+  const tryAgainButton = document.querySelector("#number-match-try-again");
+  const chestDialog = document.querySelector("#number-match-chest-dialog");
+  const chestDialogLabel = document.querySelector("#number-match-chest-label");
+  const chestDialogTitle = document.querySelector("#number-match-chest-title");
+  const chestDialogCopy = document.querySelector("#number-match-chest-copy");
+  const chestDialogClose = document.querySelector("#number-match-chest-close");
+  const chestNodes = [...document.querySelectorAll(".treasure-milestone")];
 
   if (
-    !board
+    !teaser
+    || !playButton
+    || !instructionsPanel
+    || !startButton
+    || !livePanel
+    || !board
     || !scoreOutput
     || !bestOutput
     || !timeOutput
-    || !hintsOutput
-    || !addsOutput
-    || !status
     || !hintButton
     || !addButton
-    || !newGameButton
+    || !restartButton
+    || !status
     || !summary
     || !summaryTitle
     || !summaryCopy
     || !finalScoreOutput
     || !finalBestOutput
     || !finalTimeOutput
-    || !playAgainButton
-    || !badge
+    || !tryAgainButton
+    || !chestDialog
+    || !chestDialogLabel
+    || !chestDialogTitle
+    || !chestDialogCopy
+    || !chestDialogClose
+    || chestNodes.length !== 5
   ) {
     return;
   }
 
   const COLUMN_COUNT = 9;
-  const INITIAL_ROW_COUNT = 5;
+  const INITIAL_ROW_COUNT = 6;
+  const ADD_ROW_COUNT = 3;
   const STARTING_HINTS = 3;
   const STARTING_ADDS = 3;
-  const MATCH_SCORE = 10;
+  const TARGET_SCORE = 500;
+  const STANDARD_MATCH_SCORE = 10;
+  const SPECIAL_MATCH_SCORE = 15;
   const ROW_CLEAR_BONUS = 25;
   const BEST_SCORE_KEY = "ulkar-starlight-number-match-best-score";
   const DIRECTIONS = [
+    [-1, -1],
+    [-1, 0],
+    [-1, 1],
+    [0, -1],
     [0, 1],
+    [1, -1],
     [1, 0],
     [1, 1],
-    [1, -1],
   ];
+  const chestFacts = [
+    {
+      score: 100,
+      label: "Chest 1 — School Roots",
+      title: "School Roots",
+      copy: "From 2014 to 2023 I studied at School-Lyceum No. 83 named after Habibulla Huseynov, and from 2023 to 2025 at Secondary School No. 244 named after Asad Alasgarov.",
+    },
+    {
+      score: 200,
+      label: "Chest 2 — Before ADA",
+      title: "Before ADA",
+      copy: "Before entering ADA University in 2025, I was actually admitted to Chemical Engineering at UFAZ (Azerbaijani-French University)—before choosing Mathematics at ADA.",
+    },
+    {
+      score: 300,
+      label: "Chest 3 — Why Starlight?",
+      title: "Why Starlight?",
+      copy: "My name, Ulkar (Ülkər), means the Pleiades star cluster—which is the exact reason this entire website is designed around a dark cosmic sky and glowing starlight.",
+    },
+    {
+      score: 400,
+      label: "Chest 4 — Favorite Recharge",
+      title: "Favorite Recharge",
+      copy: "Outside of classes, my favorite way to recharge is listening to music, getting good sleep, and playing this exact Number Match puzzle!",
+    },
+    {
+      score: TARGET_SCORE,
+      label: "Grand Chest — Game Complete",
+      title: "Game Complete",
+      copy: "You are a genius! You completed the game successfully and learned plenty about me—congratulations!",
+    },
+  ];
+  const chestNodeByScore = new Map(
+    chestNodes.map((chestNode) => [Number(chestNode.dataset.chestScore), chestNode]),
+  );
 
   let score = 0;
   let bestScore = 0;
@@ -126,11 +184,14 @@
   let hintedPair = [];
   let matchedCells = new Set();
   let invalidCells = new Set();
-  let resolving = false;
+  let unlockedChests = new Set();
+  let chestQueue = [];
+  let gameStarted = false;
   let gameEnded = false;
-  let gameOutcome = "running";
+  let gameOutcome = "waiting";
+  let resolving = false;
   let storageAvailable = true;
-  let startedAt = Date.now();
+  let startedAt = 0;
   let timerInterval = null;
   let matchTimeout = null;
   let hintTimeout = null;
@@ -139,7 +200,7 @@
   try {
     const storedBest = Number(window.localStorage.getItem(BEST_SCORE_KEY));
     if (Number.isFinite(storedBest) && storedBest >= 0) {
-      bestScore = Math.floor(storedBest);
+      bestScore = Math.min(TARGET_SCORE, Math.floor(storedBest));
     }
   } catch (error) {
     storageAvailable = false;
@@ -165,7 +226,7 @@
   }
 
   function updateTimer() {
-    if (!gameEnded) {
+    if (gameStarted && !gameEnded) {
       timeOutput.textContent = formatTime(elapsedTime());
     }
   }
@@ -186,7 +247,9 @@
       timerInterval = null;
     }
 
-    timeOutput.textContent = formatTime(elapsedTime());
+    if (gameStarted) {
+      timeOutput.textContent = formatTime(elapsedTime());
+    }
   }
 
   function activeNumberCount(source = rows) {
@@ -200,14 +263,14 @@
     return first === second || first + second === 10;
   }
 
-  function addPair(pairs, seenPairs, first, second) {
+  function addPair(pairs, seenPairs, first, second, special) {
     const firstKey = `${first.row}:${first.column}`;
     const secondKey = `${second.row}:${second.column}`;
     const key = [firstKey, secondKey].sort().join("|");
 
     if (!seenPairs.has(key)) {
       seenPairs.add(key);
-      pairs.push({ first, second });
+      pairs.push({ first, second, special });
     }
   }
 
@@ -218,67 +281,71 @@
 
     for (let row = 0; row < rowCount; row += 1) {
       for (let column = 0; column < COLUMN_COUNT; column += 1) {
-        const value = source[row][column];
-        if (value === null) {
+        const startingValue = source[row][column];
+        if (startingValue === null) {
           continue;
         }
 
-        for (const [rowStep, columnStep] of DIRECTIONS) {
-          let nextRow = row + rowStep;
-          let nextColumn = column + columnStep;
+        const queue = [{ row, column, distance: 0, specialPath: false }];
+        const visited = new Set([`${row}:${column}`]);
 
-          while (
-            nextRow >= 0
-            && nextRow < rowCount
-            && nextColumn >= 0
-            && nextColumn < COLUMN_COUNT
-          ) {
-            const nextValue = source[nextRow][nextColumn];
+        for (let queueIndex = 0; queueIndex < queue.length; queueIndex += 1) {
+          const current = queue[queueIndex];
+          const neighbors = DIRECTIONS.map(([rowStep, columnStep]) => ({
+            row: current.row + rowStep,
+            column: current.column + columnStep,
+            wrapped: false,
+          }));
 
-            if (nextValue !== null) {
-              if (canMatch(value, nextValue)) {
-                addPair(
-                  pairs,
-                  seenPairs,
-                  { row, column },
-                  { row: nextRow, column: nextColumn },
-                );
-              }
-              break;
+          if (current.column === 0 && current.row > 0) {
+            neighbors.push({ row: current.row - 1, column: COLUMN_COUNT - 1, wrapped: true });
+          }
+          if (current.column === COLUMN_COUNT - 1 && current.row < rowCount - 1) {
+            neighbors.push({ row: current.row + 1, column: 0, wrapped: true });
+          }
+
+          neighbors.forEach((neighbor) => {
+            if (
+              neighbor.row < 0
+              || neighbor.row >= rowCount
+              || neighbor.column < 0
+              || neighbor.column >= COLUMN_COUNT
+            ) {
+              return;
             }
 
-            nextRow += rowStep;
-            nextColumn += columnStep;
-          }
-        }
-      }
-    }
+            const key = `${neighbor.row}:${neighbor.column}`;
+            if (visited.has(key)) {
+              return;
+            }
 
-    const totalCellCount = rowCount * COLUMN_COUNT;
-    for (let index = 0; index < totalCellCount; index += 1) {
-      const row = Math.floor(index / COLUMN_COUNT);
-      const column = index % COLUMN_COUNT;
-      const value = source[row][column];
+            const nextValue = source[neighbor.row][neighbor.column];
+            const diagonal = !neighbor.wrapped
+              && neighbor.row !== current.row
+              && neighbor.column !== current.column;
+            const specialPath = current.specialPath
+              || current.distance > 0
+              || diagonal
+              || neighbor.wrapped;
 
-      if (value === null) {
-        continue;
-      }
-
-      for (let nextIndex = index + 1; nextIndex < totalCellCount; nextIndex += 1) {
-        const nextRow = Math.floor(nextIndex / COLUMN_COUNT);
-        const nextColumn = nextIndex % COLUMN_COUNT;
-        const nextValue = source[nextRow][nextColumn];
-
-        if (nextValue !== null) {
-          if (nextRow !== row && canMatch(value, nextValue)) {
-            addPair(
-              pairs,
-              seenPairs,
-              { row, column },
-              { row: nextRow, column: nextColumn },
-            );
-          }
-          break;
+            if (nextValue === null) {
+              visited.add(key);
+              queue.push({
+                row: neighbor.row,
+                column: neighbor.column,
+                distance: current.distance + 1,
+                specialPath,
+              });
+            } else if (canMatch(startingValue, nextValue)) {
+              addPair(
+                pairs,
+                seenPairs,
+                { row, column },
+                { row: neighbor.row, column: neighbor.column },
+                specialPath,
+              );
+            }
+          });
         }
       }
     }
@@ -301,7 +368,7 @@
         bestPairCount = pairCount;
       }
 
-      if (pairCount >= 8) {
+      if (pairCount >= 12) {
         return candidate;
       }
     }
@@ -350,14 +417,14 @@
     }
   }
 
-  function updateStats() {
+  function updateHud() {
     scoreOutput.textContent = String(score);
     bestOutput.textContent = String(bestScore);
-    hintsOutput.textContent = String(hintsRemaining);
-    addsOutput.textContent = String(addsRemaining);
-
-    hintButton.disabled = gameEnded || resolving || hintsRemaining === 0;
-    addButton.disabled = gameEnded || resolving || addsRemaining === 0;
+    hintButton.textContent = `Hint (${hintsRemaining}/${STARTING_HINTS})`;
+    addButton.textContent = `+ Add 3 Rows (${addsRemaining}/${STARTING_ADDS})`;
+    hintButton.disabled = !gameStarted || gameEnded || resolving || hintsRemaining === 0;
+    addButton.disabled = !gameStarted || gameEnded || resolving || addsRemaining === 0;
+    restartButton.disabled = !gameStarted;
   }
 
   function renderBoard() {
@@ -416,21 +483,72 @@
       board.appendChild(rowElement);
     });
 
-    const pairCount = findValidPairs().length;
     board.dataset.rows = String(rows.length);
     board.dataset.activeCount = String(activeNumberCount());
-    board.dataset.validPairCount = String(pairCount);
-    board.dataset.state = gameEnded ? gameOutcome : resolving ? "resolving" : "running";
-    updateStats();
+    board.dataset.validPairCount = String(findValidPairs().length);
+    board.dataset.state = gameEnded ? gameOutcome : resolving ? "resolving" : gameStarted ? "running" : "waiting";
+    updateHud();
   }
 
-  function finishGame(won) {
+  function fireCelebration(element) {
+    const bounds = element.getBoundingClientRect();
+    window.dispatchEvent(new CustomEvent("starlight:celebration", {
+      detail: {
+        x: bounds.left + bounds.width / 2,
+        y: bounds.top + bounds.height / 2,
+      },
+    }));
+  }
+
+  function openNextChest() {
+    if (chestDialog.open || chestQueue.length === 0) {
+      return;
+    }
+
+    const chest = chestQueue.shift();
+    chestDialogLabel.textContent = chest.score === TARGET_SCORE
+      ? "Final Victory Chest"
+      : `Chest ${chest.score / 100} · ${chest.label.split("—")[1].trim()}`;
+    chestDialogTitle.textContent = chest.title;
+    chestDialogCopy.textContent = chest.copy;
+    chestDialog.showModal();
+    chestDialogClose.focus();
+  }
+
+  function unlockReachedChests(previousScore, currentScore) {
+    chestFacts.forEach((chest) => {
+      if (previousScore >= chest.score || currentScore < chest.score || unlockedChests.has(chest.score)) {
+        return;
+      }
+
+      unlockedChests.add(chest.score);
+      const chestNode = chestNodeByScore.get(chest.score);
+
+      if (chestNode) {
+        chestNode.classList.add("is-unlocked", "is-open", "is-opening");
+        chestNode.setAttribute(
+          "aria-label",
+          chest.score === TARGET_SCORE
+            ? "500 point Grand Chest unlocked"
+            : `${chest.score} point treasure chest unlocked`,
+        );
+        window.setTimeout(() => chestNode.classList.remove("is-opening"), 900);
+        fireCelebration(chestNode);
+      }
+
+      chestQueue.push(chest);
+    });
+
+    openNextChest();
+  }
+
+  function finishGame(outcome) {
     if (gameEnded) {
       return;
     }
 
     gameEnded = true;
-    gameOutcome = won ? "won" : "game-over";
+    gameOutcome = outcome;
     resolving = false;
 
     if (matchTimeout !== null) {
@@ -441,37 +559,44 @@
     clearFeedbackTimers();
     persistBestScore();
     stopTimer();
-
-    summaryTitle.textContent = won ? "Board cleared — you win!" : "No more possible matches — Game Over!";
-    summaryCopy.textContent = won
-      ? "Every number is gone. Your Starlight Number Match badge is yours."
-      : "There are no valid pairs left, and no Add Numbers uses remain.";
+    summaryTitle.textContent = outcome === "victory"
+      ? "Victory — 500 points reached!"
+      : "No more possible matches — Game Over!";
+    summaryCopy.textContent = outcome === "victory"
+      ? "You are a genius! You completed the game successfully and learned plenty about me—congratulations!"
+      : "There are no valid pairs left, and no Add 3 Rows uses remain.";
     finalScoreOutput.textContent = String(score);
     finalBestOutput.textContent = String(bestScore);
     finalTimeOutput.textContent = timeOutput.textContent;
     summary.hidden = false;
-    badge.hidden = !won;
-    badge.classList.toggle("is-unlocked", won);
-    setStatus(won ? "The board is clear. Number Match Master unlocked!" : "No more possible matches — Game Over!");
-
-    if (won) {
-      const bounds = board.getBoundingClientRect();
-      window.dispatchEvent(new CustomEvent("starlight:celebration", {
-        detail: {
-          x: bounds.left + bounds.width / 2,
-          y: bounds.top + bounds.height / 2,
-        },
-      }));
-    }
-
+    setStatus(outcome === "victory" ? "The Grand Chest is open. Congratulations!" : "No more possible matches — Game Over!");
     renderBoard();
   }
 
-  function evaluateMoves() {
-    const remaining = activeNumberCount();
+  function awardPoints(points) {
+    const previousScore = score;
+    score = Math.min(TARGET_SCORE, score + points);
+    persistBestScore();
+    updateHud();
+    unlockReachedChests(previousScore, score);
 
+    if (score >= TARGET_SCORE) {
+      finishGame("victory");
+    }
+  }
+
+  function evaluateMoves() {
+    if (!gameStarted || gameEnded) {
+      return;
+    }
+
+    const remaining = activeNumberCount();
     if (remaining === 0) {
-      finishGame(true);
+      if (addsRemaining === 0) {
+        finishGame("game-over");
+      } else {
+        setStatus("The board is clear, but 500 points are still needed. Use + Add 3 Rows to continue.");
+      }
       return;
     }
 
@@ -480,49 +605,54 @@
 
     if (pairCount === 0) {
       if (addsRemaining === 0) {
-        finishGame(false);
+        finishGame("game-over");
       } else {
-        setStatus("No valid pairs remain. Use + Add Numbers to continue.");
+        setStatus("No valid pairs remain. Use + Add 3 Rows to continue.");
       }
     }
   }
 
-  function resolveMatch(first, second) {
+  function resolveMatch(pair) {
     clearFeedbackTimers();
     selectedCell = null;
     resolving = true;
-    matchedCells = new Set([cellKey(first), cellKey(second)]);
-    score += MATCH_SCORE;
-    persistBestScore();
+    matchedCells = new Set([cellKey(pair.first), cellKey(pair.second)]);
     renderBoard();
-    setStatus(`Pair matched: +${MATCH_SCORE} points. The numbers will clear in a moment.`);
+    const matchPoints = pair.special ? SPECIAL_MATCH_SCORE : STANDARD_MATCH_SCORE;
+    setStatus(`Pair matched: +${matchPoints} points. The numbers will clear in a moment.`);
 
     matchTimeout = window.setTimeout(() => {
-      rows[first.row][first.column] = null;
-      rows[second.row][second.column] = null;
+      rows[pair.first.row][pair.first.column] = null;
+      rows[pair.second.row][pair.second.column] = null;
       const clearedRows = rows.filter((row) => row.every((value) => value === null)).length;
       rows = rows.filter((row) => row.some((value) => value !== null));
-      score += clearedRows * ROW_CLEAR_BONUS;
       matchedCells = new Set();
       resolving = false;
       matchTimeout = null;
 
-      if (clearedRows > 0) {
-        persistBestScore();
-      }
+      const rowBonus = clearedRows * ROW_CLEAR_BONUS;
+      awardPoints(matchPoints + rowBonus);
 
-      renderBoard();
-      if (clearedRows > 0) {
-        setStatus(`Pair matched: +${MATCH_SCORE} points and +${clearedRows * ROW_CLEAR_BONUS} row-clear bonus.`);
-      } else {
-        setStatus(`Pair matched: +${MATCH_SCORE} points.`);
+      if (!gameEnded) {
+        renderBoard();
+        if (rowBonus > 0) {
+          setStatus(`Match +${matchPoints} · ${clearedRows} row-clear bonus +${rowBonus}.`);
+        } else {
+          setStatus(`Match complete: +${matchPoints} points.`);
+        }
+        evaluateMoves();
       }
-      evaluateMoves();
     }, 340);
   }
 
   function selectCell(cell) {
-    if (gameEnded || resolving || rows[cell.row][cell.column] === null) {
+    if (
+      !gameStarted
+      || gameEnded
+      || resolving
+      || chestDialog.open
+      || rows[cell.row][cell.column] === null
+    ) {
       return;
     }
 
@@ -546,7 +676,7 @@
     );
 
     if (pair) {
-      resolveMatch(pair.first, pair.second);
+      resolveMatch(pair);
       return;
     }
 
@@ -562,7 +692,7 @@
   }
 
   function giveHint() {
-    if (gameEnded || resolving || hintsRemaining === 0) {
+    if (!gameStarted || gameEnded || resolving || chestDialog.open || hintsRemaining === 0) {
       return;
     }
 
@@ -586,39 +716,70 @@
     }, 1300);
   }
 
-  function addRemainingNumbers() {
-    if (gameEnded || resolving || addsRemaining === 0) {
+  function addThreeRows() {
+    if (!gameStarted || gameEnded || resolving || chestDialog.open || addsRemaining === 0) {
       return;
     }
 
-    const remainingNumbers = rows.flat().filter((value) => value !== null);
-    if (remainingNumbers.length === 0) {
-      finishGame(true);
-      return;
+    let remainingNumbers = rows.flat().filter((value) => value !== null);
+    const refillingEmptyBoard = remainingNumbers.length === 0;
+    if (refillingEmptyBoard) {
+      remainingNumbers = Array.from(
+        { length: COLUMN_COUNT * ADD_ROW_COUNT },
+        () => Math.floor(Math.random() * 9) + 1,
+      );
+    }
+
+    for (let rowIndex = 0; rowIndex < ADD_ROW_COUNT; rowIndex += 1) {
+      const addedRow = Array.from({ length: COLUMN_COUNT }, (_, columnIndex) => (
+        remainingNumbers[(rowIndex * COLUMN_COUNT + columnIndex) % remainingNumbers.length]
+      ));
+      rows.push(addedRow);
     }
 
     addsRemaining -= 1;
-    for (let index = 0; index < remainingNumbers.length; index += COLUMN_COUNT) {
-      const newRow = Array(COLUMN_COUNT).fill(null);
-      remainingNumbers.slice(index, index + COLUMN_COUNT).forEach((value, column) => {
-        newRow[column] = value;
-      });
-      rows.push(newRow);
-    }
-
     selectedCell = null;
     clearFeedbackTimers();
     renderBoard();
-    setStatus(`Added a copy of the ${remainingNumbers.length} remaining numbers.`);
+    setStatus(
+      refillingEmptyBoard
+        ? "The board was clear, so 3 fresh rows were added to continue the game."
+        : "Added 3 rows using the numbers still on the board.",
+    );
     evaluateMoves();
   }
 
-  function newGame() {
+  function resetChestBar() {
+    unlockedChests = new Set();
+    chestQueue = [];
+
+    chestNodes.forEach((chestNode) => {
+      const chestScore = Number(chestNode.dataset.chestScore);
+      chestNode.classList.remove("is-unlocked", "is-open", "is-opening");
+      chestNode.setAttribute(
+        "aria-label",
+        chestScore === TARGET_SCORE
+          ? "500 point Grand Chest locked"
+          : `${chestScore} point treasure chest locked`,
+      );
+    });
+  }
+
+  function startGame() {
+    if (chestDialog.open) {
+      chestDialog.close();
+    }
+
+    if (timerInterval !== null) {
+      window.clearInterval(timerInterval);
+      timerInterval = null;
+    }
     if (matchTimeout !== null) {
       window.clearTimeout(matchTimeout);
       matchTimeout = null;
     }
     clearFeedbackTimers();
+    resetChestBar();
 
     rows = makeStartingBoard();
     score = 0;
@@ -627,21 +788,32 @@
     selectedCell = null;
     matchedCells = new Set();
     invalidCells = new Set();
-    resolving = false;
+    gameStarted = true;
     gameEnded = false;
     gameOutcome = "running";
+    resolving = false;
+
+    teaser.hidden = true;
+    instructionsPanel.hidden = true;
+    livePanel.hidden = false;
     summary.hidden = true;
-    badge.hidden = true;
-    badge.classList.remove("is-unlocked");
     renderBoard();
-    setStatus("Find a pair to begin. Each match is worth 10 points; a cleared row adds 25.");
+    setStatus("Find a pair to begin. Standard matches earn 10, special matches 15, and full rows add 25.");
     startTimer();
   }
 
+  playButton.addEventListener("click", () => {
+    teaser.hidden = true;
+    instructionsPanel.hidden = false;
+    startButton.focus();
+  });
+  startButton.addEventListener("click", startGame);
+  restartButton.addEventListener("click", startGame);
   hintButton.addEventListener("click", giveHint);
-  addButton.addEventListener("click", addRemainingNumbers);
-  newGameButton.addEventListener("click", newGame);
-  playAgainButton.addEventListener("click", newGame);
+  addButton.addEventListener("click", addThreeRows);
+  tryAgainButton.addEventListener("click", startGame);
+  chestDialogClose.addEventListener("click", () => chestDialog.close());
+  chestDialog.addEventListener("close", () => window.setTimeout(openNextChest, 0));
 
-  newGame();
+  updateHud();
 })();

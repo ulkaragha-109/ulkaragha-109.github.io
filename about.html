@@ -121,6 +121,7 @@
                   <span class="volunteer-role">Volunteer</span>
                 </div>
                 <h3>EcoHub</h3>
+                <p>From June to August 2026, I took part in EcoHub’s environmental initiatives, working alongside other volunteers to support practical community and campus sustainability efforts.</p>
               </article>
             </li>
             <li>
@@ -140,6 +141,7 @@
                   <span class="volunteer-role">Active Volunteer</span>
                 </div>
                 <h3>ADA University Volunteer Movement</h3>
+                <p>Since 2025, I’ve joined fellow students in supporting campus activities and university community events. It’s a steady way to contribute as a team and help make campus welcoming.</p>
               </article>
             </li>
             <li>
@@ -222,58 +224,96 @@
               <p class="quest-part-label">Part B · Number Match</p>
               <div class="number-match-heading">
                 <h3 id="number-match-title">Starlight Number Match</h3>
-                <span class="number-match-difficulty">Medium</span>
+                <span class="number-match-difficulty">Medium–Hard</span>
               </div>
 
-              <p class="number-match-instructions" id="number-match-instructions">Select two numbers that are equal (e.g., 4 &amp; 4) or add up to 10 (e.g., 3 &amp; 7). Pairs match horizontally, vertically, diagonally, or across row-wraps when only cleared cells lie between them.</p>
+              <div class="number-match-teaser" id="number-match-teaser">
+                <p>Find matching pairs, build your score, and open five small chapters from my life.</p>
+                <button class="button button-primary button-compact" id="number-match-play" type="button">Play Game</button>
+              </div>
 
-              <div class="number-match-stats" aria-label="Game statistics">
-                <div class="number-match-stat">
-                  <span>Score</span>
-                  <output id="number-match-score">0</output>
+              <section class="number-match-instructions-panel" id="number-match-instructions-panel" aria-labelledby="number-match-instructions-title" hidden>
+                <h4 id="number-match-instructions-title">Game Instructions</h4>
+                <p>Connect equal numbers or pairs that add up to 10 along horizontal, vertical, diagonal, or zigzag/row-wrap paths. Only cleared cells may lie between your selections. Reach 500 points to win; every 100 points opens a treasure chest with a personal fact.</p>
+                <p class="number-match-scoring">Standard match: +10 · Diagonal/cross-gap match: +15 · Full row clear: +25</p>
+                <button class="button button-primary button-compact" id="number-match-start" type="button">Start Game</button>
+              </section>
+
+              <div class="number-match-live" id="number-match-live" hidden>
+                <div class="number-match-hud" aria-label="Game statistics">
+                  <div class="number-match-stat">
+                    <span>Score</span>
+                    <div class="number-match-score-line">
+                      <output id="number-match-score" aria-label="Score">0</output>
+                      <span class="number-match-target" aria-hidden="true">/ 500</span>
+                    </div>
+                  </div>
+                  <div class="number-match-stat">
+                    <span>Best Score</span>
+                    <output id="number-match-best">0</output>
+                  </div>
+                  <div class="number-match-stat">
+                    <span>Time</span>
+                    <output id="number-match-time">00:00</output>
+                  </div>
+                  <button class="button button-tertiary button-compact" id="number-match-restart" type="button">Restart</button>
                 </div>
-                <div class="number-match-stat">
-                  <span>Best Score</span>
-                  <output id="number-match-best">0</output>
+
+                <div class="treasure-milestones">
+                  <p class="treasure-milestones__title">Milestone Chest Bar</p>
+                  <ol class="treasure-chest-bar" aria-label="Treasure chest milestones">
+                    <li class="treasure-milestone" data-chest-score="100" aria-label="100 point treasure chest locked">
+                      <span class="treasure-chest-icon" aria-hidden="true"><svg viewBox="0 0 32 28"><path class="chest-lid" d="M4 10 6 4h20l2 6"></path><path d="M3 10h26v14H3zM3 14h26M16 14v10M14 18h4"></path></svg></span>
+                      <span>100</span>
+                    </li>
+                    <li class="treasure-milestone" data-chest-score="200" aria-label="200 point treasure chest locked">
+                      <span class="treasure-chest-icon" aria-hidden="true"><svg viewBox="0 0 32 28"><path class="chest-lid" d="M4 10 6 4h20l2 6"></path><path d="M3 10h26v14H3zM3 14h26M16 14v10M14 18h4"></path></svg></span>
+                      <span>200</span>
+                    </li>
+                    <li class="treasure-milestone" data-chest-score="300" aria-label="300 point treasure chest locked">
+                      <span class="treasure-chest-icon" aria-hidden="true"><svg viewBox="0 0 32 28"><path class="chest-lid" d="M4 10 6 4h20l2 6"></path><path d="M3 10h26v14H3zM3 14h26M16 14v10M14 18h4"></path></svg></span>
+                      <span>300</span>
+                    </li>
+                    <li class="treasure-milestone" data-chest-score="400" aria-label="400 point treasure chest locked">
+                      <span class="treasure-chest-icon" aria-hidden="true"><svg viewBox="0 0 32 28"><path class="chest-lid" d="M4 10 6 4h20l2 6"></path><path d="M3 10h26v14H3zM3 14h26M16 14v10M14 18h4"></path></svg></span>
+                      <span>400</span>
+                    </li>
+                    <li class="treasure-milestone" data-chest-score="500" aria-label="500 point Grand Chest locked">
+                      <span class="treasure-chest-icon" aria-hidden="true"><svg viewBox="0 0 32 28"><path class="chest-lid" d="M4 10 6 4h20l2 6"></path><path d="M3 10h26v14H3zM3 14h26M16 14v10M14 18h4"></path></svg></span>
+                      <span>500</span>
+                    </li>
+                  </ol>
                 </div>
-                <div class="number-match-stat">
-                  <span>Time</span>
-                  <output id="number-match-time">00:00</output>
+
+                <div class="number-match-board-shell">
+                  <div class="number-match-board" id="number-match-board" role="grid" aria-label="Starlight Number Match board" aria-describedby="number-match-game-rules"></div>
+                </div>
+                <p class="number-match-game-rules" id="number-match-game-rules">Choose two connected matching numbers. Cleared cells leave a path through the grid.</p>
+                <p class="number-match-status" id="number-match-status" role="status" aria-live="polite">Find a matching pair.</p>
+
+                <div class="number-match-controls">
+                  <button class="button button-secondary button-compact" id="number-match-hint" type="button">Hint (3/3)</button>
+                  <button class="button button-secondary button-compact" id="number-match-add" type="button">+ Add 3 Rows (3/3)</button>
+                </div>
+
+                <div class="number-match-summary" id="number-match-summary" aria-live="polite" hidden>
+                  <h4 id="number-match-summary-title"></h4>
+                  <p id="number-match-summary-copy"></p>
+                  <dl>
+                    <div><dt>Final Score</dt><dd id="number-match-final-score">0</dd></div>
+                    <div><dt>Best Score</dt><dd id="number-match-final-best">0</dd></div>
+                    <div><dt>Time</dt><dd id="number-match-final-time">00:00</dd></div>
+                  </dl>
+                  <button class="button button-primary button-compact" id="number-match-try-again" type="button">Try Again</button>
                 </div>
               </div>
 
-              <div class="number-match-limits" aria-label="Remaining game tools">
-                <span>Hints: <output id="number-match-hints-left">3</output></span>
-                <span>Adds: <output id="number-match-adds-left">3</output></span>
-              </div>
-
-              <div class="number-match-board-shell">
-                <div class="number-match-board" id="number-match-board" role="grid" aria-label="Starlight Number Match board" aria-describedby="number-match-instructions"></div>
-              </div>
-              <p class="number-match-scoring">+10 per pair · +25 for a cleared row</p>
-              <p class="number-match-status" id="number-match-status" role="status" aria-live="polite">Find a matching pair to begin.</p>
-
-              <div class="number-match-controls">
-                <button class="button button-secondary button-compact" id="number-match-hint" type="button">Hint</button>
-                <button class="button button-secondary button-compact" id="number-match-add" type="button">+ Add Numbers</button>
-                <button class="button button-primary button-compact" id="number-match-new-game" type="button">New Game / Restart</button>
-              </div>
-
-              <div class="number-match-summary" id="number-match-summary" aria-live="polite" hidden>
-                <h4 id="number-match-summary-title"></h4>
-                <p id="number-match-summary-copy"></p>
-                <dl>
-                  <div><dt>Final Score</dt><dd id="number-match-final-score">0</dd></div>
-                  <div><dt>Best Score</dt><dd id="number-match-final-best">0</dd></div>
-                  <div><dt>Time</dt><dd id="number-match-final-time">00:00</dd></div>
-                </dl>
-                <button class="button button-primary button-compact" id="number-match-play-again" type="button">Play Again</button>
-              </div>
-
-              <div class="number-match-badge" id="number-match-badge" role="status" hidden>
-                <strong>✦ Number Match Master</strong>
-                <span>You cleared every number from the board.</span>
-              </div>
+              <dialog class="treasure-dialog" id="number-match-chest-dialog" aria-labelledby="number-match-chest-title" aria-describedby="number-match-chest-copy">
+                <p class="eyebrow" id="number-match-chest-label">Treasure Chest</p>
+                <h4 id="number-match-chest-title"></h4>
+                <p id="number-match-chest-copy"></p>
+                <button class="button button-primary button-compact" id="number-match-chest-close" type="button">Continue</button>
+              </dialog>
             </section>
           </div>
         </div>
